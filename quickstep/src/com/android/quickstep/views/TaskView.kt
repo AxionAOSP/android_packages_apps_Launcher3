@@ -816,7 +816,18 @@ constructor(
     }
 
     // TODO: Clip-out the icon region from the thumbnail, since they are overlapping.
-    override fun hasOverlappingRendering() = false
+    override fun hasOverlappingRendering() = alpha < 1f && !isRunningTask
+
+    private var recordedOverlappingRendering = false
+
+    override fun setAlpha(alpha: Float) {
+        super.setAlpha(alpha)
+        val overlapping = hasOverlappingRendering()
+        if (overlapping != recordedOverlappingRendering) {
+            recordedOverlappingRendering = overlapping
+            invalidate()
+        }
+    }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
