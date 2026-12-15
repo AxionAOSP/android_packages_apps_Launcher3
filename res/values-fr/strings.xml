@@ -91,7 +91,7 @@
     <string name="add_to_home_screen">Ajouter à l\'écran d\'accueil</string>
     <!-- Accessibility spoken message announced when a widget gets added to the home screen using a
          button in a dialog. [CHAR_LIMIT=none] -->
-    <string name="added_to_home_screen_accessibility_text"><xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> widget added to home screen</string>
+    <string name="added_to_home_screen_accessibility_text">Widget <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> ajouté à l\'écran d\'accueil</string>
     <!-- Widget suggestions header title in the full widgets picker for large screen devices
     in landscape mode. [CHAR_LIMIT=50] -->
     <string name="suggested_widgets_header_title">Suggestions</string>
@@ -162,7 +162,7 @@
     <!-- Accessibility content description for the button that enables users to expand the widgets list to see all widget apps besides the default ones displayed. [CHAR_LIMIT=none]  -->
     <string name="widgets_list_expand_button_content_description">Afficher tous les widgets</string>
     <!-- Accessibility announcement to indicate to the users that widgets list is now expanded -->
-    <string name="widgets_list_expanded">Afficher tous les widgets</string>
+    <string name="widgets_list_expanded">Tous les widgets affichés</string>
     <!-- Text on an educational tip on widget informing users that they can change widget settings.
          [CHAR_LIMIT=NONE] -->
     <string name="reconfigurable_widget_education_tip">Appuyez pour modifier les paramètres du widget</string>
@@ -463,50 +463,50 @@
     <!-- Label of tab to indicate work apps -->
     <string name="all_apps_work_tab">Travail</string>
     <!-- Content description of personal tab to indicate personal apps -->
-    <string name="all_apps_personal_tab_content_description">Onglet \"Applications personnelles\"</string>
+    <string name="all_apps_personal_tab_content_description">Onglet des applications personnelles</string>
     <!-- Content description of work tab to indicate work apps -->
-    <string name="all_apps_work_tab_content_description">Onglet \"Applications professionnelles\"</string>
+    <string name="all_apps_work_tab_content_description">Onglet des applications professionnelles</string>
     <!-- This string is in the work profile tab when a user has All Apps open on their phone. This is a label for a toggle to turn the work profile on and off. "Work profile" means a separate profile on a user's phone that's specifically for their work apps and managed by their company. "Work" is used as an adjective.-->
-    <string name="work_profile_toggle_label">Profil professionnel</string>
+    <string name="work_profile_toggle_label">Profil Travail</string>
     <!--- User onboarding title for work profile apps -->
-    <string name="work_profile_edu_work_apps">Les applis professionnelles sont identifiées par un badge et votre administrateur informatique peut les voir</string>
+    <string name="work_profile_edu_work_apps">Les applications professionnelles sont badgées et visibles par votre administrateur informatique</string>
     <!-- Info icon unicode for alpha scroller when work edu card is present -->
     <!-- Intent for work profiler scheduler -->
     <!--- heading shown when user opens work apps tab while work apps are paused -->
-    <string name="work_apps_paused_title">Applis professionnelles en pause</string>
+    <string name="work_apps_paused_title">Applications professionnelles en pause</string>
     <!--- body shown when user opens work apps tab while work apps are paused.-->
     <string name="work_apps_paused_info_body">Vous ne recevrez pas de notifications de vos applications professionnelles</string>
     <!--- body shown when user opens work apps tab while work apps are paused. -->
-    <string name="work_apps_paused_body">Vos applis professionnelles ne peuvent pas vous envoyer de notifications, utiliser votre batterie ni accéder à votre position</string>
+    <string name="work_apps_paused_body">Vos applications professionnelles ne peuvent pas vous envoyer de notifications, utiliser votre batterie ni accéder à votre position</string>
     <!--- body shown when user opens work apps tab while work apps are paused and calls and texts are unavailable-->
-    <string name="work_apps_paused_telephony_unavailable_body">Vous ne recevrez pas d\'appels téléphoniques, de messages ni de notifications de vos applications professionnelles</string>
+    <string name="work_apps_paused_telephony_unavailable_body">Vous ne recevrez pas d\'appels téléphoniques, de messages ou de notifications de vos applications professionnelles</string>
     <!-- string shown in educational banner about work profile -->
-    <string name="work_apps_paused_edu_banner">Les applis professionnelles sont identifiées par un badge et votre administrateur informatique peut les voir</string>
+    <string name="work_apps_paused_edu_banner">Les applications professionnelles sont badgées et visibles par votre administrateur informatique</string>
     <!-- button string shown to dismiss work tab education -->
-    <string name="work_apps_paused_edu_accept">OK</string>
+    <string name="work_apps_paused_edu_accept">Compris</string>
     <!-- button string shown pause work profile [CHAR LIMIT=28] -->
-    <string name="work_apps_pause_btn_text">Mettre en pause les applis professionnelles</string>
+    <string name="work_apps_pause_btn_text">Pause les applications pro</string>
     <!-- button string shown enable work profile -->
     <string name="work_apps_enable_btn_text">Réactiver</string>
     <!-- Label for the work profile scheduler button in the work profile screen. [CHAR_LIMIT=40] -->
-    <string name="work_scheduler_button_content_description">Planifier l\'activation des applis pros</string>
+    <string name="work_scheduler_button_content_description">Planification des applications pro</string>
     <!-- A hint shown in launcher settings develop options filter box -->
     <string name="developer_options_filter_hint">Filtre</string>
     <!-- Failed action error message: e.g. Failed: Pause -->
-    <string name="remote_action_failed">Failed: <xliff:g id="what" example="Pause">%1$s</xliff:g></string>
+    <string name="remote_action_failed">Échec : <xliff:g id="what" example="Pause">%1$s</xliff:g></string>
     <!-- Strings for Private Space -->
     <!-- Private space tile label -->
     <string name="private_space_label">Espace privé</string>
     <!-- Private space tile secondary label -->
-    <string name="private_space_secondary_label">Appuyer pour ouvrir ou configurer</string>
+    <string name="private_space_secondary_label">Appuyez pour configurer ou ouvrir</string>
     <!-- Title for Private Space Container shown at the bottom of all apps drawer -->
     <string name="ps_container_title">Privé</string>
     <!-- Description for Private Space Settings button -->
-    <string name="ps_container_settings">Paramètres d\'Espace privé</string>
+    <string name="ps_container_settings">Paramètres Espace privé</string>
     <!-- Description for Private Space Unlock button -->
-    <string name="ps_container_unlock_button_content_description">Privé, déverrouillé</string>
+    <string name="ps_container_unlock_button_content_description">Privé, déverrouillé.</string>
     <!-- Description for Private Space Lock button -->
-    <string name="ps_container_lock_button_content_description">Privé, verrouillé</string>
+    <string name="ps_container_lock_button_content_description">Privé, verrouillé.</string>
     <string name="ps_container_lock_title">Verrouiller</string>
     <!-- Description for Private Space Transition button -->
     <string name="ps_container_transition">Transition vers Espace privé</string>
@@ -515,8 +515,8 @@
     <!-- Title for Private Space app icon to add files and more to Private Space -->
     <string name="ps_app_label_override">Ajouter</string>
     <!-- Content description for install app icon -->
-    <string name="ps_add_button_content_description">Installer des applis dans l\'espace privé</string>
-    <string name="ps_app_content_description">Ajoutez des fichiers et bien plus à votre espace privé</string>
+    <string name="ps_add_button_content_description">Installer des applications dans l\'Espace privé</string>
+    <string name="ps_app_content_description">Ajoutez des fichiers et plus à l\'Espace privé</string>
     <!-- Label for private apps section in private space page -->
     <string name="ps_private_apps_label">Private apps</string>
     <!-- Label shown when there are no private apps -->
@@ -530,7 +530,7 @@
     <!-- Label for unlock button on private space veil -->
     <string name="ps_unlock_button">Unlock</string>
     <string name="ps_swipe_hint">Swipe for Private space</string>
-    <string name="ps_swipe_hint_dismiss">OK</string>
+    <string name="ps_swipe_hint_dismiss">Compris</string>
     <string name="folder_delete_title">Delete \"%1$s\"?</string>
     <string name="folder_delete_message">%1$d apps will return to their default categories.</string>
     <string name="folder_delete_confirm">Supprimer</string>
@@ -550,9 +550,9 @@
     <!-- label for square shape option in customization picker -->
     <string name="square_shape_title">Carré</string>
     <!-- label for 4-sided cookie option shape in customization picker -->
-    <string name="four_sided_cookie_shape_title">Biscuit à quatre côtés</string>
+    <string name="four_sided_cookie_shape_title">Cookie à 4 côtés</string>
     <!-- label for 7-sided cookie option shape in customization picker -->
-    <string name="seven_sided_cookie_shape_title">Biscuit à sept côtés</string>
+    <string name="seven_sided_cookie_shape_title">Cookie à 7 côtés</string>
     <!-- label for arch shape option in customization picker -->
-    <string name="arch_shape_title">Arc</string>
+    <string name="arch_shape_title">Arche</string>
 </resources>
