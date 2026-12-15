@@ -382,22 +382,22 @@
         Vous pouvez effacer l\'icône, ou rechercher l\'application et l\'installer manuellement.
     </string>
     <!-- Title for an app which is being installed. -->
-    <string name="app_installing_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> installing, <xliff:g id="progress" example="30%">%2$s</xliff:g> complete</string>
+    <string name="app_installing_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> en cours d\'installation, <xliff:g id="progress" example="30%">%2$s</xliff:g> terminé</string>
     <!-- Title for an app which is being downloaded. -->
-    <string name="app_downloading_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> downloading, <xliff:g id="progress" example="30%">%2$s</xliff:g> complete</string>
+    <string name="app_downloading_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> en cours de téléchargement, <xliff:g id="progress" example="30%">%2$s</xliff:g> terminé</string>
     <!-- Title for an app whose download has been started. -->
-    <string name="app_waiting_download_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> waiting to install</string>
+    <string name="app_waiting_download_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> en attente d\'installation</string>
     <!-- Title for an app which is archived. -->
-    <string name="app_archived_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> is archived.</string>
+    <string name="app_archived_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> est archivé.</string>
     <!-- Accessibility Action for an app which is archived. -->
     <string name="app_unarchiving_action">télécharger et restaurer</string>
     <!-- Title shown on the alert dialog prompting the user to update the application in market
      in order to re-enable the disabled shortcuts -->
-    <string name="dialog_update_title">Mise à jour de l\'appli requise</string>
+    <string name="dialog_update_title">Mise à jour de l’application requise</string>
     <!-- Message shown on the alert dialog prompting the user to update the application -->
-    <string name="dialog_update_message">L\'appli correspondant à cette icône n\'est pas mise à jour. Vous pouvez la mettre à jour manuellement pour réactiver ce raccourci, ou effacer l\'icône.</string>
+    <string name="dialog_update_message">L\'application correspondant à cette icône n\'est pas à jour. Vous pouvez la mettre à jour manuellement pour réactiver ce raccourci, ou effacer l\'icône.</string>
     <!-- Message for the update button in the alert dialog, will bring the user to market -->
-    <string name="dialog_update">Modifier</string>
+    <string name="dialog_update">Mettre à jour</string>
     <!-- Message for the remove button in the alert dialog -->
     <string name="dialog_remove">Retirer</string>
     <!-- Strings for widgets & more in the popup container/bottom sheet -->
@@ -417,25 +417,25 @@
     <!-- Accessibility action to move an item on the workspace. [CHAR_LIMIT=30] -->
     <string name="action_move">Déplacer l\'élément</string>
     <!-- Accessibility description to move item to empty cell. -->
-    <string name="move_to_empty_cell_description">Move to row <xliff:g id="number" example="1">%1$s</xliff:g> column <xliff:g id="number" example="1">%2$s</xliff:g> in <xliff:g id="string" example="Home screen 2 of 4">%3$s</xliff:g></string>
+    <string name="move_to_empty_cell_description">Déplacer vers ligne <xliff:g id="number" example="1">%1$s</xliff:g> colonne <xliff:g id="number" example="1">%2$s</xliff:g> dans l\'<xliff:g id="string" example="Home screen 2 of 4">%3$s</xliff:g></string>
     <!-- Accessibility description to move item inside a folder. -->
-    <string name="move_to_position">Move to position <xliff:g id="number" example="1">%1$s</xliff:g></string>
+    <string name="move_to_position">Déplacer vers la position <xliff:g id="number" example="1">%1$s</xliff:g></string>
     <!-- Accessibility description to move item to the hotseat. -->
-    <string name="move_to_hotseat_position">Move to favorites position <xliff:g id="number" example="1">%1$s</xliff:g></string>
+    <string name="move_to_hotseat_position">Déplacer vers la position <xliff:g id="number" example="1">%1$s</xliff:g> dans les favoris</string>
     <!-- Accessibility confirmation for item move. -->
     <string name="item_moved">Élément déplacé</string>
     <!-- Accessibility description to move item into an existing folder. -->
-    <string name="add_to_folder">Add to folder: <xliff:g id="name" example="Games">%1$s</xliff:g></string>
+    <string name="add_to_folder">Ajouter au dossier : <xliff:g id="name" example="Games">%1$s</xliff:g></string>
     <!-- Accessibility description to move item into an existing folder containing an app. -->
-    <string name="add_to_folder_with_app">Add to folder with <xliff:g id="name" example="Messenger">%1$s</xliff:g></string>
+    <string name="add_to_folder_with_app">Ajouter au dossier contenant <xliff:g id="name" example="Messenger">%1$s</xliff:g></string>
     <!-- Accessibility confirmation for item added to folder. -->
     <string name="added_to_folder">Élément ajouté au dossier</string>
     <!-- Accessibility description to create folder with another item. -->
-    <string name="create_folder_with">Create folder with: <xliff:g id="name" example="Game">%1$s</xliff:g></string>
+    <string name="create_folder_with">Créer un dossier avec : <xliff:g id="name" example="Game">%1$s</xliff:g></string>
     <!-- Accessibility confirmation for folder created. -->
     <string name="folder_created">Dossier créé</string>
     <!-- Accessibility action to move an item from folder to workspace. [CHAR_LIMIT=30] -->
-    <string name="action_move_to_workspace">Déplacer sur l\'écran d\'accueil</string>
+    <string name="action_move_to_workspace">Déplacer vers l\'écran d\'accueil</string>
     <!-- Accessibility action to resize a widget. [CHAR_LIMIT=30] -->
     <string name="action_resize">Redimensionner</string>
     <!-- Accessibility action to increase width of a widget. [CHAR_LIMIT=30] -->
@@ -447,9 +447,9 @@
     <!-- Accessibility action to decrease height of a widget. [CHAR_LIMIT=30] -->
     <string name="action_decrease_height">Diminuer la hauteur</string>
     <!-- Accessibility confirmation for widget resize. -->
-    <string name="widget_resized">Widget resized to width <xliff:g id="number" example="2">%1$s</xliff:g> height <xliff:g id="number" example="1">%2$s</xliff:g></string>
+    <string name="widget_resized">Widget redimensionné à <xliff:g id="number" example="2">%1$s</xliff:g> de largeur et <xliff:g id="number" example="1">%2$s</xliff:g> de hauteur</string>
     <!-- Accessibility action to show quick actions menu for an icon. [CHAR_LIMIT=30] -->
-    <string name="action_deep_shortcut">Menu de raccourci</string>
+    <string name="action_deep_shortcut">Menu d\'actions du raccourci</string>
     <!-- Accessibility name for the app widget resize frame. -->
     <string name="widget_frame_name">Widget Resize Frame for <xliff:g id="string" example="Clock">%1$s</xliff:g></string>
     <!-- Accessibility action to close the widget resize frame. [CHAR_LIMIT=30] -->
