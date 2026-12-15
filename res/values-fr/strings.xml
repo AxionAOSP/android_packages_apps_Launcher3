@@ -21,26 +21,26 @@
     <!-- Application name -->
     <string name="app_name">Launcher3</string>
     <!-- Work folder name -->
-    <string name="work_folder_name">Pro</string>
+    <string name="work_folder_name">Travail</string>
     <!-- Displayed when user selects a shortcut for an app that was uninstalled [CHAR_LIMIT=none]-->
-    <string name="activity_not_found">L\'application n\'est pas installée.</string>
+    <string name="activity_not_found">Application non installée.</string>
     <!-- Displayed when user selects a shortcut for an app that is current not available [CHAR_LIMIT=none]-->
     <string name="activity_not_available">Application indisponible</string>
     <!-- SafeMode shortcut error string -->
-    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en mode sécurisé.</string>
+    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en Mode sécurisé</string>
     <!-- SafeMode widget error string -->
-    <string name="safemode_widget_error">Les widgets sont désactivés en mode sécurisé.</string>
+    <string name="safemode_widget_error">Les widgets sont désactivés en Mode sécurisé</string>
     <!-- Message shown when a shortcut is not available. It could have been temporarily disabled and may start working again after some time. -->
     <string name="shortcut_not_available">Raccourci non disponible</string>
     <!-- User visible name for the launcher/home screen. [CHAR_LIMIT=30] -->
     <string name="home_screen">Accueil</string>
     <!-- Description for setting the current launcher as the default home app. [CHAR_LIMIT=none]-->
-    <string name="set_default_home_app">Set <xliff:g id="launcher_name" example="Launcher3">%1$s</xliff:g> as default home app in Settings</string>
+    <string name="set_default_home_app">Définir <xliff:g id="launcher_name" example="Launcher3">%1$s</xliff:g> comme application d\'accueil par défaut dans les Paramètres</string>
     <!-- Options for recent tasks -->
     <!-- Title for an option to enter split screen mode for a given app -->
     <string name="recent_task_option_split_screen">Écran partagé</string>
-    <string name="recent_task_option_aspect_ratio">Modifier le format</string>
-    <string name="split_app_info_accessibility">Infos sur l\'appli pour %1$s</string>
+    <string name="recent_task_option_aspect_ratio">Modifier le format d\'image</string>
+    <string name="split_app_info_accessibility">Informations sur l\'application pour %1$s</string>
     <string name="split_app_usage_settings">Paramètres d\'utilisation pour %1$s</string>
     <string name="close_task_accessibility">Close %1$s</string>
     <!-- Title for an option to open a new window for a given app   -->
@@ -50,7 +50,7 @@
     <!-- Title for an option to close open windows for a given app   -->
     <string name="close_app_taskbar">Fermer</string>
     <!-- App pairs -->
-    <string name="save_app_pair">Enregistrer une paire d\'applis</string>
+    <string name="save_app_pair">Enregistrer une paire d\'applications</string>
     <!-- App pair default title -->
     <string name="app_pair_default_title"><xliff:g id="app1" example="Chrome">%1$s</xliff:g> | <xliff:g id="app2" example="YouTube">%2$s</xliff:g></string>
     <!-- Displayed when an app pair can't launch at this screen size [CHAR_LIMIT=none] -->
@@ -61,20 +61,20 @@
     <string name="app_pair_not_available">La paire d\'applications n\'est pas disponible</string>
     <!-- Widgets -->
     <!-- Message to tell the user to press and hold on a widget to add it [CHAR_LIMIT=50] -->
-    <string name="long_press_widget_to_add">Appuyez de manière prolongée sur un widget pour le déplacer.</string>
+    <string name="long_press_widget_to_add">Appuyez &amp; maintenir pour déplacer un widget.</string>
     <!-- Accessibility spoken hint message in widget picker, which allows user to add a widget. Custom action is the label for additional accessibility actions available in this mode [CHAR_LIMIT=100] -->
-    <string name="long_accessible_way_to_add">Appuyez deux fois et maintenez la pression pour déplacer widget ou utiliser actions personnalisées.</string>
+    <string name="long_accessible_way_to_add">Appuyez deux fois &amp; maintenir pour déplacer un widget ou utiliser les actions personnalisées.</string>
     <!-- Accessibility label for the icon button shown in the widget picker that opens a overflow
          menu with widgets viewing options. [CHAR_LIMIT=25] -->
-    <string name="widget_picker_widget_options_button_description">Autres options</string>
+    <string name="widget_picker_widget_options_button_description">Plus d\'options</string>
     <!-- Label for the checkbox shown in the widget picker toggles whether to show all widgets or
      the default set. [CHAR_LIMIT=25] -->
     <string name="widget_picker_show_all_widgets_menu_item_title">Afficher tous les widgets</string>
     <!-- The format string for the dimensions of a widget in the drawer -->
     <!-- There is a special version of this format string for Farsi -->
-    <string name="widget_dims_format">%1$d x %2$d</string>
+    <string name="widget_dims_format">%1$d \u00d7 %2$d</string>
     <!-- Accessibility spoken message format for the dimensions of a widget in the drawer -->
-    <string name="widget_accessible_dims_format">%1$d de largeur et %2$d de hauteur</string>
+    <string name="widget_accessible_dims_format">%1$d de largeur par %2$d de hauteur</string>
     <!-- Spoken text for a screen reader. The placeholder text is the widget name.
          [CHAR_LIMIT=none]-->
     <string name="widget_preview_context_description"><xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> widget</string>
@@ -99,7 +99,7 @@
     <string name="productivity_widget_recommendation_category_label">Indispensables</string>
     <!-- Title for the widget suggestions category that displays widgets provided by
     news and magazines related apps [CHAR_LIMIT=50] -->
-    <string name="news_widget_recommendation_category_label">Actualités et magazines</string>
+    <string name="news_widget_recommendation_category_label">Actualités &amp; magazines</string>
     <!-- Title for the widget suggestions category that displays widgets provided by
     entertainment apps [CHAR_LIMIT=50] -->
     <string name="entertainment_widget_recommendation_category_label">Divertissement</string>
@@ -108,7 +108,7 @@
     <string name="social_widget_recommendation_category_label">Réseaux sociaux</string>
     <!-- Title for the widget suggestions category that displays general widget suggestions
     [CHAR_LIMIT=50] -->
-    <string name="others_widget_recommendation_category_label">Recommandations</string>
+    <string name="others_widget_recommendation_category_label">Suggérés pour vous</string>
     <!-- accessibilityPaneTitle for the right pane when showing suggested widgets. -->
     <string name="widget_picker_right_pane_accessibility_title"><xliff:g id="selected_header" example="Calendar">%1$s</xliff:g> widgets on right, search and options on left</string>
     <!-- Label for showing the number of widgets an app has in the full widgets picker.
@@ -138,7 +138,7 @@
     <!-- Tab label. A user can tap this tab to access their personal widgets. [CHAR_LIMIT=25] -->
     <string name="widgets_full_sheet_personal_tab">Personnels</string>
     <!-- Tab label. A user can tap this tab to access their work widgets. [CHAR_LIMIT=25] -->
-    <string name="widgets_full_sheet_work_tab">Pro</string>
+    <string name="widgets_full_sheet_work_tab">Travail</string>
     <!-- A widget category label for grouping widgets related to conversations. [CHAR_LIMIT=30] -->
     <string name="widget_category_conversations">Conversations</string>
     <!-- A widget category label for grouping widgets related to note taking. [CHAR_LIMIT=30] -->
@@ -196,7 +196,7 @@
     <!-- System shortcuts -->
     <!-- Label for remove drop target (from the homescreen only).
          May appear next to uninstall_drop_target_label [CHAR_LIMIT=20] -->
-    <string name="remove_drop_target_label">Supprimer</string>
+    <string name="remove_drop_target_label">Effacer</string>
     <!-- Label for uninstall drop target (from the device).
          May appear next to remove_drop_target_label [CHAR_LIMIT=20]-->
     <string name="uninstall_drop_target_label">Désinstaller</string>
@@ -358,14 +358,14 @@
     <!-- Label on an icon that references an uninstalled package, for which we have no information about when it might be installed. [CHAR_LIMIT=15] -->
     <string name="package_state_unknown">Inconnu</string>
     <!-- Button for abandoned promises dialog, to removes this abandoned promise icon. -->
-    <string name="abandoned_clean_this">Supprimer</string>
+    <string name="abandoned_clean_this">Effacer</string>
     <!-- Button for abandoned promise dialog, to search in the market for the missing package. -->
     <string name="abandoned_search">Rechercher</string>
     <!-- Title for abandoned promise dialog. -->
     <string name="abandoned_promises_title">Cette application n\'est pas installée</string>
     <!-- Explanation for abandoned promise dialog. "The first 'it' refers to the shortcut icon.
     The second "it" refers to the app. -->
-    <string name="abandoned_promise_explanation">L\'application correspondant à cette icône n\'est pas installée. Vous pouvez supprimer cette dernière, ou essayer de rechercher l\'application et de l\'installer manuellement.</string>
+    <string name="abandoned_promise_explanation">L\'application correspondant à cette icône n\'est pas installée.        Vous pouvez effacer cette dernière, ou essayer de rechercher l\'application et de l\'installer manuellement.    </string>
     <!-- Title for an app which is being installed. -->
     <string name="app_installing_title"><xliff:g id="name" example="Messenger">%1$s</xliff:g> installing, <xliff:g id="progress" example="30%">%2$s</xliff:g> complete</string>
     <!-- Title for an app which is being downloaded. -->
@@ -380,11 +380,11 @@
      in order to re-enable the disabled shortcuts -->
     <string name="dialog_update_title">Mise à jour de l\'appli requise</string>
     <!-- Message shown on the alert dialog prompting the user to update the application -->
-    <string name="dialog_update_message">L\'appli correspondant à cette icône n\'est pas mise à jour. Vous pouvez la mettre à jour manuellement pour réactiver le raccourci ou supprimer l\'icône.</string>
+    <string name="dialog_update_message">L\'appli correspondant à cette icône n\'est pas mise à jour. Vous pouvez la mettre à jour manuellement pour réactiver ce raccourci, ou effacer l\'icône.</string>
     <!-- Message for the update button in the alert dialog, will bring the user to market -->
     <string name="dialog_update">Modifier</string>
     <!-- Message for the remove button in the alert dialog -->
-    <string name="dialog_remove">Supprimer</string>
+    <string name="dialog_remove">Effacer</string>
     <!-- Strings for widgets & more in the popup container/bottom sheet -->
     <!-- Accessibility title for the popup containing a list of widgets. [CHAR_LIMIT=50] -->
     <string name="widgets_list">Liste des widgets</string>
@@ -396,7 +396,7 @@
     <!-- Accessibility action to move item to the current location. [CHAR_LIMIT=30] -->
     <string name="action_move_here">Déplacer l\'élément ici</string>
     <!-- Accessibility confirmation for item removed. [CHAR_LIMIT=50]-->
-    <string name="item_removed">Élément supprimé</string>
+    <string name="item_removed">Élément effacé</string>
     <!-- Action shown in snackbar to undo item removal. [CHAR_LIMIT=20] -->
     <string name="undo">Annuler</string>
     <!-- Accessibility action to move an item on the workspace. [CHAR_LIMIT=30] -->
@@ -446,7 +446,7 @@
     <!-- Label of tab to indicate personal apps -->
     <string name="all_apps_personal_tab">Personnels</string>
     <!-- Label of tab to indicate work apps -->
-    <string name="all_apps_work_tab">Pro</string>
+    <string name="all_apps_work_tab">Travail</string>
     <!-- Content description of personal tab to indicate personal apps -->
     <string name="all_apps_personal_tab_content_description">Onglet \"Applications personnelles\"</string>
     <!-- Content description of work tab to indicate work apps -->
