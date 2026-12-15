@@ -61,9 +61,9 @@
     <string name="app_pair_not_available">La paire d\'applications n\'est pas disponible</string>
     <!-- Widgets -->
     <!-- Message to tell the user to press and hold on a widget to add it [CHAR_LIMIT=50] -->
-    <string name="long_press_widget_to_add">Appuyez &amp; maintenir pour déplacer un widget.</string>
+    <string name="long_press_widget_to_add">Appuyez &amp; maintenir pour déplacer un widget</string>
     <!-- Accessibility spoken hint message in widget picker, which allows user to add a widget. Custom action is the label for additional accessibility actions available in this mode [CHAR_LIMIT=100] -->
-    <string name="long_accessible_way_to_add">Appuyez deux fois &amp; maintenir pour déplacer un widget ou utiliser les actions personnalisées.</string>
+    <string name="long_accessible_way_to_add">Appuyez deux fois &amp; maintenir pour déplacer un widget ou utiliser les actions personnalisées</string>
     <!-- Accessibility label for the icon button shown in the widget picker that opens a overflow
          menu with widgets viewing options. [CHAR_LIMIT=25] -->
     <string name="widget_picker_widget_options_button_description">Plus d\'options</string>
@@ -77,15 +77,16 @@
     <string name="widget_accessible_dims_format">%1$d de largeur par %2$d de hauteur</string>
     <!-- Spoken text for a screen reader. The placeholder text is the widget name.
          [CHAR_LIMIT=none]-->
-    <string name="widget_preview_context_description"><xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> widget</string>
+    <string name="widget_preview_context_description">Widget <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g></string>
     <!-- Spoken text for a screen reader. The first placeholder text is the widget name, the
          remaining placeholders are for the widget dimensions.
          [CHAR_LIMIT=none]-->
-    <string name="widget_preview_name_and_dims_content_description">        <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> widget, %2$d wide by %3$d high
+    <string name="widget_preview_name_and_dims_content_description">
+        Widget <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g>, %2$d de largeur par %3$d  de hauteur
     </string>
     <!-- Message to tell the user to press and hold a widget/icon to add it to the home screen.
          [CHAR LIMIT=NONE]  -->
-    <string name="add_item_request_drag_hint">Appuyez de manière prolongée sur le widget pour le déplacer sur l\'écran d\'accueil</string>
+    <string name="add_item_request_drag_hint">Appuyez &amp; maintenir le widget pour le déplacer sur l\'écran d\'accueil</string>
     <!-- Button label to automatically add a widget to home screen [CHAR_LIMIT=50] -->
     <string name="add_to_home_screen">Ajouter à l\'écran d\'accueil</string>
     <!-- Accessibility spoken message announced when a widget gets added to the home screen using a
@@ -96,7 +97,7 @@
     <string name="suggested_widgets_header_title">Suggestions</string>
     <!-- Title for the widget suggestions category that displays widgets provided by
     productivity apps for daily use [CHAR_LIMIT=50] -->
-    <string name="productivity_widget_recommendation_category_label">Indispensables</string>
+    <string name="productivity_widget_recommendation_category_label">Essentiels</string>
     <!-- Title for the widget suggestions category that displays widgets provided by
     news and magazines related apps [CHAR_LIMIT=50] -->
     <string name="news_widget_recommendation_category_label">Actualités &amp; magazines</string>
@@ -110,13 +111,17 @@
     [CHAR_LIMIT=50] -->
     <string name="others_widget_recommendation_category_label">Suggérés pour vous</string>
     <!-- accessibilityPaneTitle for the right pane when showing suggested widgets. -->
-    <string name="widget_picker_right_pane_accessibility_title"><xliff:g id="selected_header" example="Calendar">%1$s</xliff:g> widgets on right, search and options on left</string>
+    <string name="widget_picker_right_pane_accessibility_title">Widgets <xliff:g id="selected_header" example="Calendar">%1$s</xliff:g> sur la droite, recherche et options sur la gauche</string>
     <!-- Label for showing the number of widgets an app has in the full widgets picker.
          [CHAR_LIMIT=25][ICU SYNTAX] -->
-    <string name="widgets_count">{count,plural, =1{# widget}one{# widget}other{# widgets}}</string>
+    <string name="widgets_count">
+        {count, plural, =1{# widget} other{# widgets}}
+    </string>
     <!-- Label for showing the number of shortcut an app has in the full widgets picker.
          [CHAR_LIMIT=25][ICU SYNTAX] -->
-    <string name="shortcuts_count">{count,plural, =1{# raccourci}one{# raccourci}other{# raccourcis}}</string>
+    <string name="shortcuts_count">
+        {count, plural, =1{# raccourci} other{# raccourcis}}
+    </string>
     <!-- Label for showing both the number of widgets and shortcuts an app has in the full widgets
          picker. [CHAR_LIMIT=50] -->
     <string name="widgets_and_shortcuts_count"><xliff:g id="widgets_count" example="5 widgets">%1$s</xliff:g>, <xliff:g id="shortcuts_count" example="1 shortcut">%2$s</xliff:g></string>
@@ -131,7 +136,7 @@
     <string name="widgets_full_sheet_cancel_button_description">Effacer le texte du champ de recherche</string>
     <!-- Text shown when there are no widgets or shortcuts that can be added to the device.
          [CHAR_LIMIT=none] -->
-    <string name="no_widgets_available">Les widgets et les raccourcis ne sont pas disponibles</string>
+    <string name="no_widgets_available">Les widgets et raccourcis ne sont pas disponibles</string>
     <!-- Text shown when there are no matching widget or shortcut search results for user's search
          query. [CHAR_LIMIT=none] -->
     <string name="no_search_results">Aucun widget ni raccourci trouvé</string>
@@ -140,7 +145,7 @@
     <!-- Tab label. A user can tap this tab to access their work widgets. [CHAR_LIMIT=25] -->
     <string name="widgets_full_sheet_work_tab">Travail</string>
     <!-- A widget category label for grouping widgets related to conversations. [CHAR_LIMIT=30] -->
-    <string name="widget_category_conversations">Conversations</string>
+    <string name="widget_category_conversations">Discussions</string>
     <!-- A widget category label for grouping widgets related to note taking. [CHAR_LIMIT=30] -->
     <string name="widget_category_note_taking">Prise de notes</string>
     <!-- Accessibility label on the widget preview that on click (if add button is hidden) shows the button to add widget to the home screen. [CHAR_LIMIT=none] -->
@@ -151,7 +156,7 @@
     <string name="widget_add_button_label">Ajouter</string>
     <!-- Accessibility content description for the button that adds a widget to the home screen. The
          placeholder text is the widget name. [CHAR_LIMIT=none] -->
-    <string name="widget_add_button_content_description">Add <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g> widget</string>
+    <string name="widget_add_button_content_description">Ajouter le widget <xliff:g id="widget_name" example="Calendar month view">%1$s</xliff:g></string>
     <!-- Text on the button that enables users to expand the widgets list to see all widget apps besides the default ones displayed. [CHAR_LIMIT=15] -->
     <string name="widgets_list_expand_button_label">Tout afficher</string>
     <!-- Accessibility content description for the button that enables users to expand the widgets list to see all widget apps besides the default ones displayed. [CHAR_LIMIT=none]  -->
@@ -168,48 +173,48 @@
     <!-- Search bar text in the apps view. [CHAR_LIMIT=50] -->
     <string name="all_apps_search_bar_hint">Rechercher dans les applications</string>
     <!-- Loading apps text. [CHAR_LIMIT=50] -->
-    <string name="all_apps_loading_message">Chargement des applications…</string>
+    <string name="all_apps_loading_message">Chargement des applications&#8230;</string>
     <!-- No-search-results text. [CHAR_LIMIT=50] -->
-    <string name="all_apps_no_search_results">No apps found matching \"<xliff:g id="query" example="Android">%1$s</xliff:g>\"</string>
+    <string name="all_apps_no_search_results">Aucune application ne correspond à la requête \"<xliff:g id="query" example="Android">%1$s</xliff:g>\"</string>
     <!-- Label for an icon representing any generic app. [CHAR_LIMIT=50] -->
     <string name="label_application">Application</string>
     <!-- Label for the header text of the All Apps section in All Apps view, used to separate Predicted Apps and Actions section from All Apps section. [CHAR_LIMIT=50] -->
-    <string name="all_apps_label">Toutes les applis</string>
-    <string name="all_apps_list_label">Liste des applis</string>
+    <string name="all_apps_label">Toutes les applications</string>
+    <string name="all_apps_list_label">Liste des applications</string>
     <!-- Popup items -->
     <!-- Text to display as the header above notifications. [CHAR_LIMIT=30] -->
     <string name="notifications_header">Notifications</string>
     <!-- Drag and drop -->
     <!-- Message to tell the user to press and hold on a shortcut to add it [CHAR_LIMIT=50] -->
-    <string name="long_press_shortcut_to_add">Appuyez de manière prolongée pour déplacer un raccourci.</string>
+    <string name="long_press_shortcut_to_add">Appuyez &amp; maintenir pour déplacer un raccourci</string>
     <!-- Accessibility spoken hint message in deep shortcut menu, which allows user to add a shortcut. Custom action is the label for additional accessibility actions available in this mode [CHAR_LIMIT=200] -->
-    <string name="long_accessible_way_to_add_shortcut">Appuyez deux fois et maintenez la pression pour déplacer un raccourci ou utiliser les actions personnalisées.</string>
+    <string name="long_accessible_way_to_add_shortcut">Appuyez deux fois &amp; maintenir pour déplacer un raccourci ou utiliser les actions personnalisées</string>
     <!-- Error message when a user can't add more apps, widgets, or shortcuts to a Home screen. -->
     <string name="out_of_space">Espace insuffisant sur cet écran d\'accueil</string>
     <!-- Error message when user has filled the hotseat -->
-    <string name="hotseat_out_of_space">Plus d\'espace disponible dans la zone de favoris.</string>
+    <string name="hotseat_out_of_space">Plus d\'espace disponible dans la barre de favoris</string>
     <!-- All applications label -->
-    <string name="all_apps_button_label">Liste des applis</string>
-    <string name="all_apps_search_results">Résultats de recherche</string>
+    <string name="all_apps_button_label">Liste des applications</string>
+    <string name="all_apps_search_results">Résultats de la recherche</string>
     <string name="all_apps_button_personal_label">Liste des applications personnelles</string>
     <string name="all_apps_button_work_label">Liste des applications professionnelles</string>
     <!-- System shortcuts -->
     <!-- Label for remove drop target (from the homescreen only).
          May appear next to uninstall_drop_target_label [CHAR_LIMIT=20] -->
-    <string name="remove_drop_target_label">Effacer</string>
+    <string name="remove_drop_target_label">Retirer</string>
     <!-- Label for uninstall drop target (from the device).
          May appear next to remove_drop_target_label [CHAR_LIMIT=20]-->
     <string name="uninstall_drop_target_label">Désinstaller</string>
     <!-- Label for app info drop target. [CHAR_LIMIT=20] -->
     <string name="app_info_drop_target_label">Infos sur l\'appli</string>
     <!-- Label for install to private profile shortcut label. [CHAR_LIMIT=20] -->
-    <string name="install_private_system_shortcut_label">Installer en mode privé</string>
+    <string name="install_private_system_shortcut_label">Installer en privé</string>
     <!-- Label for uninstall app private profile shortcut.-->
-    <string name="uninstall_private_system_shortcut_label">Désinstaller l\'appli</string>
+    <string name="uninstall_private_system_shortcut_label">Désinstaller l\'application</string>
     <!-- Label for install drop target. [CHAR_LIMIT=20] -->
     <string name="install_drop_target_label">Installer</string>
     <!-- Label for dismiss prediction. -->
-    <string name="dismiss_prediction_label">Ne pas suggérer d\'appli</string>
+    <string name="dismiss_prediction_label">Ne pas suggérer d\'application</string>
     <!-- Label for pinning predicted app. -->
     <string name="pin_prediction">Épingler la prédiction</string>
     <!-- Label for bubbling a launcher item. [CHAR_LIMIT=20] -->
@@ -220,9 +225,9 @@
     <string name="pin_to_taskbar">Pin to Taskbar</string>
     <!-- Label for unpinning an item from the taskbar. [CHAR_LIMIT=20] -->
     <string name="unpin_from_taskbar">Unpin from Taskbar</string>
-    <string name="action_enlarge">Enlarge</string>
-    <string name="action_minimize">Minimize</string>
-    <string name="action_customize_folder">Customize</string>
+    <string name="action_enlarge">Agrandir</string>
+    <string name="action_minimize">Réduire</string>
+    <string name="action_customize_folder">Personnaliser</string>
     <string name="custom_icon_shortcut_label">Change icon</string>
     <string name="custom_icon_picker_title">Select icon pack</string>
     <string name="custom_icon_no_packs">No icon packs installed</string>
@@ -246,25 +251,28 @@
     <string name="icon_shape_title">Icon Shape</string>
     <string name="themed_icon_pack_title">Themed Icon Pack</string>
     <string name="themed_icon_pack_none">None</string>
-    <string name="folder_style_picker_title">Folder Style</string>
+    <string name="folder_style_picker_title">Style de dossiers</string>
     <string name="folder_style_quadrant">Quadrant</string>
-    <string name="folder_style_grid">Grid</string>
-    <string name="folder_style_circle">Circle</string>
-    <string name="folder_style_cover">Cover</string>
-    <string name="folder_cover_text_hint">Emoji</string>
+    <string name="folder_style_grid">Quadrillage</string>
+    <string name="folder_style_circle">Cercle</string>
+    <string name="folder_style_cover">Couverture</string>
+    <string name="folder_cover_text_hint">Émoji</string>
     <!-- Permissions: -->
     <!-- Permission short label -->
     <string name="permlab_install_shortcut">installer des raccourcis</string>
     <!-- Permission description -->
-    <string name="permdesc_install_shortcut">Permettre à une application d\'ajouter des raccourcis sans l\'intervention de l\'utilisateur</string>
+    <string name="permdesc_install_shortcut">Autorise une application à ajouter
+        des raccourcis sans l\'intervention de l\'utilisateur.</string>
     <!-- Permission short label -->
-    <string name="permlab_read_settings">Lire les paramètres et les raccourcis de la page d\'accueil</string>
+    <string name="permlab_read_settings">lire les paramètres et raccourcis de l\'écran d\'accueil</string>
     <!-- Permission description -->
-    <string name="permdesc_read_settings">Permet à l\'application de lire les paramètres et les raccourcis de l\'écran d\'accueil.</string>
+    <string name="permdesc_read_settings">Autorise l\'application à lire les paramètres et
+        les raccourcis de l\'écran d\'accueil.</string>
     <!-- Permission short label -->
-    <string name="permlab_write_settings">Modifier les paramètres de la page d\'accueil et les raccourcis</string>
+    <string name="permlab_write_settings">modifier les paramètres et raccourcis de l\'écran d\'accueil</string>
     <!-- Permission description -->
-    <string name="permdesc_write_settings">Permet à l\'application de modifier les paramètres et les raccourcis de l\'écran d\'accueil.</string>
+    <string name="permdesc_write_settings">Autorise l\'application à modifier les paramètres et
+        les raccourcis de l\'écran d\'accueil.</string>
     <!-- Widgets: -->
     <!-- Error text that lets a user know that the widget can't load. -->
     <string name="gadget_error_text">Impossible de charger le widget</string>
@@ -273,7 +281,7 @@
     <!-- Instructional text to encourage a user to finish setting up the widget. -->
     <string name="gadget_complete_setup_text">Appuyez pour terminer la configuration</string>
     <!-- Text to inform the user that they can't uninstall a system application -->
-    <string name="uninstall_system_app_text">Impossible de désinstaller cette application, car il s\'agit d\'une application système.</string>
+    <string name="uninstall_system_app_text">Ceci est une application système et elle ne peut donc pas être désinstallée.</string>
     <!-- Default folder title -->
     <string name="folder_hint_text">Modifier le nom</string>
     <string name="paginate_left">Paginer à gauche</string>
@@ -358,7 +366,7 @@
     <!-- Label on an icon that references an uninstalled package, for which we have no information about when it might be installed. [CHAR_LIMIT=15] -->
     <string name="package_state_unknown">Inconnu</string>
     <!-- Button for abandoned promises dialog, to removes this abandoned promise icon. -->
-    <string name="abandoned_clean_this">Effacer</string>
+    <string name="abandoned_clean_this">Retirer</string>
     <!-- Button for abandoned promise dialog, to search in the market for the missing package. -->
     <string name="abandoned_search">Rechercher</string>
     <!-- Title for abandoned promise dialog. -->
@@ -384,7 +392,7 @@
     <!-- Message for the update button in the alert dialog, will bring the user to market -->
     <string name="dialog_update">Modifier</string>
     <!-- Message for the remove button in the alert dialog -->
-    <string name="dialog_remove">Effacer</string>
+    <string name="dialog_remove">Retirer</string>
     <!-- Strings for widgets & more in the popup container/bottom sheet -->
     <!-- Accessibility title for the popup containing a list of widgets. [CHAR_LIMIT=50] -->
     <string name="widgets_list">Liste des widgets</string>
@@ -531,7 +539,7 @@
     <string name="action_back">Retour</string>
     <!-- Strings for icon shapes -->
     <!-- label for circle shape option in customization picker -->
-    <string name="circle_shape_title">Circle</string>
+    <string name="circle_shape_title">Cercle</string>
     <!-- label for square shape option in customization picker -->
     <string name="square_shape_title">Carré</string>
     <!-- label for 4-sided cookie option shape in customization picker -->
