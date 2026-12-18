@@ -238,7 +238,7 @@
     <string name="custom_icon_no_search_results">No icons match your search</string>
     <string name="action_customize_icon">Customize icons</string>
     <string name="icon_pack_picker_title">Customize icons</string>
-    <string name="icon_pack_picker_default">Default</string>
+    <string name="icon_pack_picker_default">Par défaut</string>
     <string name="icon_pack_picker_reset">Reset to default</string>
     <string name="icon_pack_title">Icon Pack</string>
     <string name="themed_icons_card_title">Themed Icons</string>
