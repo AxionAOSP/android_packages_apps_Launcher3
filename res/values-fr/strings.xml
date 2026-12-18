@@ -27,9 +27,9 @@
     <!-- Displayed when user selects a shortcut for an app that is current not available [CHAR_LIMIT=none]-->
     <string name="activity_not_available">Application indisponible</string>
     <!-- SafeMode shortcut error string -->
-    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en Mode sécurisé</string>
+    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en Mode Sécurisé</string>
     <!-- SafeMode widget error string -->
-    <string name="safemode_widget_error">Les widgets sont désactivés en Mode sécurisé</string>
+    <string name="safemode_widget_error">Les widgets sont désactivés en Mode Sécurisé</string>
     <!-- Message shown when a shortcut is not available. It could have been temporarily disabled and may start working again after some time. -->
     <string name="shortcut_not_available">Raccourci non disponible</string>
     <!-- User visible name for the launcher/home screen. [CHAR_LIMIT=30] -->
@@ -250,7 +250,7 @@
     <string name="themed_icon_foreground_title">Foreground icon color</string>
     <string name="icon_shape_title">Icon Shape</string>
     <string name="themed_icon_pack_title">Themed Icon Pack</string>
-    <string name="themed_icon_pack_none">None</string>
+    <string name="themed_icon_pack_none">Aucun</string>
     <string name="folder_style_picker_title">Style de dossiers</string>
     <string name="folder_style_quadrant">Quadrant</string>
     <string name="folder_style_grid">Quadrillage</string>
@@ -347,7 +347,7 @@
     <!-- Title for Landscape Mode setting. [CHAR LIMIT=50] -->
     <string name="landscape_mode_title">Mode Paysage</string>
     <!--  [CHAR LIMIT=100] -->
-    <string name="landscape_mode_desc">Définir l\'écran d\'accueil en mode paysage</string>
+    <string name="landscape_mode_desc">Définir l\'écran d\'accueil en mode Paysage</string>
     <!-- Title for Notification dots setting. Tapping this will link to the system Notifications settings screen where the user can turn off notification dots globally. [CHAR LIMIT=50] -->
     <string name="notification_dots_title">Pastilles de notification</string>
     <!-- Text to indicate that the system notification dots setting is on [CHAR LIMIT=100] -->
@@ -357,11 +357,11 @@
     <!-- Title for the dialog shown when the app does not has notification access, explaining the requirement for notification access [CHAR LIMIT=50] -->
     <string name="title_missing_notification_access">Accès aux notifications requis</string>
     <!-- Message explaining to the user that the notification access is required by the app for showing 'Notification dots' [CHAR LIMIT=NONE] -->
-    <string name="msg_missing_notification_access">Pour afficher les Pastilles de Notification, activer les notifications de l\'application <xliff:g id="name" example="My App">%1$s</xliff:g></string>
+    <string name="msg_missing_notification_access">Pour montrer les Pastilles de Notification, activer les notifications de l\'application <xliff:g id="name" example="My App">%1$s</xliff:g></string>
     <!-- Button text in the confirmation dialog which would take the user to the system settings [CHAR LIMIT=50] -->
     <string name="title_change_settings">Modifier les paramètres</string>
     <!-- Summary for Notification dots setting. Tapping this will link enable/disable notification dots feature on the home screen. [CHAR LIMIT=50] -->
-    <string name="notification_dots_service_title">Afficher les pastilles de notification</string>
+    <string name="notification_dots_service_title">Montrer les Pastilles de Notification</string>
     <!-- Title for Developer Options setting. [CHAR LIMIT=50] -->
     <string name="developer_options_title">Options de développement</string>
     <!-- Label for the setting that allows the automatic placement of launcher shortcuts for applications and games installed on the device [CHAR LIMIT=60] -->
@@ -538,7 +538,7 @@
     <string name="folder_name_hint">Folder name</string>
     <string name="folder_create_button">Créer</string>
     <string name="folder_new_button">New folder</string>
-    <string name="folder_remove_button">Remove from folder</string>
+    <string name="folder_remove_button">Effacer du dossier</string>
     <string name="folder_rename_title">Rename folder</string>
     <string name="folder_rename_confirm">Rename</string>
     <string name="folder_selected_description">Sélectionné</string>
