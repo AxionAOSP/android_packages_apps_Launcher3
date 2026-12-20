@@ -20,8 +20,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.ACTION_DATE_CHANGED
+import android.content.Intent.ACTION_PACKAGE_CHANGED
+import android.content.Intent.ACTION_PACKAGE_REMOVED
+import android.content.Intent.ACTION_PACKAGE_REPLACED
 import android.content.Intent.ACTION_TIMEZONE_CHANGED
 import android.content.Intent.ACTION_TIME_CHANGED
+import android.content.IntentFilter
 import android.os.Process.myUserHandle
 import android.os.UserHandle
 import android.text.TextUtils
@@ -35,6 +39,7 @@ import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.dagger.LauncherAppComponent
 import com.android.axion.iconprovider.ThemedIconPackLoader
 import com.android.axion.iconprovider.customicon.IconPackDrawableResolver
+import com.android.axion.iconprovider.customicon.IconPackPreferenceStore
 import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.DaggerSingletonObject
@@ -77,8 +82,22 @@ constructor(
         )
         lifecycleTracker.addCloseable(receiver)
 
+        val pkgReceiver =
+            SimpleBroadcastReceiver(context = context, executor = executor) { intent ->
+                handlePackageIntent(context, intent)
+            }
+        val pkgFilter = IntentFilter().apply {
+            addAction(ACTION_PACKAGE_REPLACED)
+            addAction(ACTION_PACKAGE_REMOVED)
+            addAction(ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
+        pkgReceiver.register(pkgFilter)
+        lifecycleTracker.addCloseable(pkgReceiver)
+
         val prefListener = LauncherPrefChangeListener { key ->
             if (ICON_PREF_KEYS.contains(key)) {
+                IconPackPreferenceStore.clearCache()
                 IconPackDrawableResolver.clearCache(null)
                 ThemedIconPackLoader.clearCache()
                 dispatchAllIconsChanged()
@@ -116,9 +135,32 @@ constructor(
         }
     }
 
+    private fun handlePackageIntent(context: Context, intent: Intent) {
+        val pkg = intent.data?.schemeSpecificPart ?: return
+        val activeIconPack = IconPackPreferenceStore.getIconPackPackage(context)
+        val activeThemedPack = IconPackPreferenceStore.getThemedIconPackPackage(context)
+        if (pkg != activeIconPack && pkg != activeThemedPack) return
+        val isPermanentRemoval =
+            intent.action == ACTION_PACKAGE_REMOVED &&
+                !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+        if (isPermanentRemoval) {
+            if (pkg == activeIconPack) {
+                IconPackPreferenceStore.setIconPackPackage(context, "")
+            }
+            if (pkg == activeThemedPack) {
+                IconPackPreferenceStore.setThemedIconPackPackage(context, "")
+            }
+        }
+        IconPackPreferenceStore.clearCache()
+        IconPackDrawableResolver.clearCache(null)
+        ThemedIconPackLoader.clearCache()
+        dispatchAllIconsChanged()
+    }
+
     private fun handleIntent(intent: Intent) {
         when (intent.action) {
             ACTION_THEME_CHANGED -> {
+                IconPackPreferenceStore.clearCache()
                 IconPackDrawableResolver.clearCache(null)
                 ThemedIconPackLoader.clearCache()
                 dispatchAllIconsChanged()

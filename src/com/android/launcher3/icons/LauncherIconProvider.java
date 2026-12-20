@@ -18,17 +18,24 @@ package com.android.launcher3.icons;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.ComponentInfo;
 import android.content.res.Resources;
+import android.content.res.TypedArray;
 import android.content.res.XmlResourceParser;
+import android.graphics.Color;
 import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
 import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
 
 import com.android.axion.iconprovider.AxIconEngine;
 import com.android.axion.iconloader.ThemedIconItem;
+
+import java.util.Calendar;
 import com.android.launcher3.R;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.dagger.ApplicationContext;
@@ -85,23 +92,107 @@ public class LauncherIconProvider extends IconProvider {
         if (info instanceof ActivityInfo activityInfo) {
             ComponentName componentName =
                     new ComponentName(activityInfo.packageName, activityInfo.name);
-            Drawable customIcon = AxIconEngine.resolveCustomOrPackIcon(mContext, componentName, iconDpi);
+            Drawable customIcon =
+                    AxIconEngine.resolveCustomOrPackIcon(mContext, componentName, iconDpi);
             if (customIcon != null) {
                 return customIcon;
             }
             Drawable icon = super.getIcon(info, iconDpi);
             icon = AxIconEngine.processIcon(mContext, icon);
-            ThemeData themeData = getThemeDataForPackage(activityInfo.packageName);
-            if (icon instanceof AdaptiveIconDrawable adaptiveIcon && themeData != null) {
-                Drawable themedIcon = themeData.loadPaddedDrawable();
-                if (themedIcon != null) {
-                    return new AdaptiveIconDrawable(
-                            adaptiveIcon.getBackground(), adaptiveIcon.getForeground(), themedIcon);
-                }
+            ThemedIconItem externalItem = AxIconEngine.getThemedIconItem(mContext, componentName);
+            ThemeData themeData = externalItem != null
+                    ? new ThemeData(externalItem.getResources(), externalItem.getResId())
+                    : getThemedIconMap().get(activityInfo.packageName);
+            return applyThemeData(icon, themeData, externalItem != null, iconDpi);
+        }
+        return super.getIcon(info, iconDpi);
+    }
+
+    @Override
+    public Drawable getIcon(ApplicationInfo info, int iconDpi) {
+        Drawable icon = super.getIcon(info, iconDpi);
+        icon = AxIconEngine.processIcon(mContext, icon);
+        ThemedIconItem externalItem = AxIconEngine.getThemedIconItem(mContext, info.packageName);
+        ThemeData themeData = externalItem != null
+                ? new ThemeData(externalItem.getResources(), externalItem.getResId())
+                : getThemedIconMap().get(info.packageName);
+        return applyThemeData(icon, themeData, externalItem != null, iconDpi);
+    }
+
+    private Drawable applyThemeData(
+            Drawable icon, ThemeData themeData, boolean forceOverride, int iconDpi) {
+        if (icon == null || themeData == null || icon instanceof BaseIconFactory.Extender) {
+            return icon;
+        }
+        if (icon instanceof AdaptiveIconDrawable adaptiveIcon) {
+            if (!forceOverride && adaptiveIcon.getMonochrome() != null) {
+                return icon;
+            }
+            Drawable themedIcon = loadThemedMonochrome(themeData, iconDpi);
+            if (themedIcon != null) {
+                return new AdaptiveIconDrawable(
+                        adaptiveIcon.getBackground(), adaptiveIcon.getForeground(), themedIcon);
             }
             return icon;
         }
-        return super.getIcon(info, iconDpi);
+        if (forceOverride) {
+            Drawable themedIcon = loadThemedMonochrome(themeData, iconDpi);
+            if (themedIcon != null) {
+                return new AdaptiveIconDrawable(
+                        new ColorDrawable(Color.WHITE), wrapLegacyForeground(icon), themedIcon);
+            }
+        }
+        return icon;
+    }
+
+    private Drawable loadThemedMonochrome(ThemeData td, int iconDpi) {
+        try {
+            String type = td.mResources.getResourceTypeName(td.mResID);
+            int resId = td.mResID;
+            if ("array".equals(type)) {
+                TypedArray ta = td.mResources.obtainTypedArray(td.mResID);
+                try {
+                    int day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH) - 1;
+                    resId = (day >= 0 && day < ta.length()) ? ta.getResourceId(day, 0) : 0;
+                } finally {
+                    ta.recycle();
+                }
+                if (resId == 0) return null;
+                type = td.mResources.getResourceTypeName(resId);
+            }
+            if (!"drawable".equals(type) && !"mipmap".equals(type)) {
+                return null;
+            }
+            Drawable d = iconDpi > 0
+                    ? td.mResources.getDrawableForDensity(resId, iconDpi, null)
+                    : td.mResources.getDrawable(resId, null);
+            if (d == null) return null;
+            d = d.mutate();
+            d = new InsetDrawable(d, 0.2f);
+            float extra = AdaptiveIconDrawable.getExtraInsetFraction();
+            float inset = extra / (1f + 2f * extra);
+            return new InsetDrawable(d, inset);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to load themed monochrome drawable", e);
+            return null;
+        }
+    }
+
+    private static Drawable wrapLegacyForeground(Drawable icon) {
+        float extra = AdaptiveIconDrawable.getExtraInsetFraction();
+        float scale = 0.7f / (1f + 2f * extra);
+        float h = icon.getIntrinsicHeight();
+        float w = icon.getIntrinsicWidth();
+        float scaleX = scale;
+        float scaleY = scale;
+        if (h > w && w > 0f) {
+            scaleX *= w / h;
+        } else if (w > h && h > 0f) {
+            scaleY *= h / w;
+        }
+        scaleX = (1f - scaleX) / 2f;
+        scaleY = (1f - scaleY) / 2f;
+        return new InsetDrawable(icon, scaleX, scaleY, scaleX, scaleY);
     }
 
     private Map<String, ThemeData> getThemedIconMap() {

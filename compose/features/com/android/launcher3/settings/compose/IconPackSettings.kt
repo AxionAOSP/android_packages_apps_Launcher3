@@ -81,6 +81,7 @@ import com.android.launcher3.graphics.ThemeManager
 import com.android.axion.iconloader.ThemedIconSettings
 import com.android.launcher3.icons.IconChangeTracker
 import com.android.launcher3.icons.LauncherIcons
+import com.android.axion.iconprovider.ThemedIconPackLoader
 import com.android.axion.iconprovider.customicon.IconPackDrawableResolver
 import com.android.axion.iconprovider.customicon.IconPackEnumerator
 import com.android.axion.iconprovider.customicon.IconPackInfo
@@ -108,8 +109,9 @@ internal fun IconSettingsScreen() {
     val iconPackPreference = rememberLauncherPreference(
         item = LauncherPrefsExt.ICON_PACK_PACKAGE,
         read = { IconPackPreferenceStore.getIconPackPackage(context) },
-        write = { _, value ->
+        write = { prefs, value ->
             IconPackPreferenceStore.setIconPackPackage(context, value)
+            prefs.put(LauncherPrefsExt.ICON_PACK_PACKAGE, value)
         },
     )
     val isThirdPartyIconPack = iconPackPreference.value.isNotEmpty()
@@ -129,6 +131,7 @@ internal fun IconSettingsScreen() {
     val showAdaptiveToggle = section == IconSettingsSection.ICON_PACK && isThirdPartyIconPack
 
     val packs = rememberInstalledIconPacks()
+    val themedPacks = rememberInstalledThemedIconPacks()
     IconSettingsSectionChips(
         section = section,
         onSectionChange = { selectedSection = it },
@@ -139,7 +142,7 @@ internal fun IconSettingsScreen() {
             false
         }
         IconSettingsSection.THEMED_ICONS -> {
-            ThemedIconSourceGroup(packs)
+            ThemedIconSourceGroup(themedPacks)
         }
     }
 
@@ -428,8 +431,9 @@ private fun IconPackSourceGroup(packs: List<IconPackInfo>) {
     val iconPackPreference = rememberLauncherPreference(
         item = LauncherPrefsExt.ICON_PACK_PACKAGE,
         read = { IconPackPreferenceStore.getIconPackPackage(context) },
-        write = { _, value ->
+        write = { prefs, value ->
             IconPackPreferenceStore.setIconPackPackage(context, value)
+            prefs.put(LauncherPrefsExt.ICON_PACK_PACKAGE, value)
         },
     )
     val themedIconsPreference = rememberLauncherPreference(LauncherPrefsExt.THEMED_ICONS_ENABLED)
@@ -465,12 +469,20 @@ private fun IconPackSourceGroup(packs: List<IconPackInfo>) {
 private fun ThemedIconSourceGroup(packs: List<IconPackInfo>): Boolean {
     val context = LocalContext.current
     val themedIconsPreference = rememberLauncherPreference(LauncherPrefsExt.THEMED_ICONS_ENABLED)
-    val themedPackPreference = rememberLauncherPreference(LauncherPrefsExt.THEMED_ICON_PACK)
+    val themedPackPreference = rememberLauncherPreference(
+        item = LauncherPrefsExt.THEMED_ICON_PACK,
+        read = { IconPackPreferenceStore.getThemedIconPackPackage(context) },
+        write = { prefs, value ->
+            IconPackPreferenceStore.setThemedIconPackPackage(context, value)
+            prefs.put(LauncherPrefsExt.THEMED_ICON_PACK, value)
+        },
+    )
     val iconPackPreference = rememberLauncherPreference(
         item = LauncherPrefsExt.ICON_PACK_PACKAGE,
         read = { IconPackPreferenceStore.getIconPackPackage(context) },
-        write = { _, value ->
+        write = { prefs, value ->
             IconPackPreferenceStore.setIconPackPackage(context, value)
+            prefs.put(LauncherPrefsExt.ICON_PACK_PACKAGE, value)
         },
     )
     val systemIcon = rememberSystemIcon()
@@ -773,6 +785,17 @@ private fun rememberInstalledIconPacks(): List<IconPackInfo> {
 }
 
 @Composable
+private fun rememberInstalledThemedIconPacks(): List<IconPackInfo> {
+    val context = LocalContext.current
+    val resumeVersion = rememberResumeVersion()
+    var packs by remember { mutableStateOf<List<IconPackInfo>>(emptyList()) }
+    LaunchedEffect(context, resumeVersion) {
+        packs = IconPackEnumerator.listInstalledThemedIconPacks(context)
+    }
+    return packs
+}
+
+@Composable
 private fun rememberSystemIcon(): Drawable? {
     val context = LocalContext.current
     return remember(context) {
@@ -851,7 +874,9 @@ private fun applyThemedIconSource(
     iconPackPreference.onChange(ICON_SOURCE_SYSTEM)
     packPreference.onChange(packPackage)
     ThemeManager.INSTANCE.get(context).isMonoThemeEnabled = true
+    IconPackPreferenceStore.clearCache()
     IconPackDrawableResolver.clearCache(null)
+    ThemedIconPackLoader.clearCache()
     IconChangeTracker.INSTANCE.get(context).notifyAllIconsChanged()
 }
 
