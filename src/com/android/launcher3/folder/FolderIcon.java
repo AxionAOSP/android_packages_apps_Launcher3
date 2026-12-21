@@ -61,6 +61,7 @@ import com.android.launcher3.CellLayout;
 import com.android.launcher3.CheckLongPressHelper;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DropTarget.DragObject;
+import com.android.launcher3.Flags;
 import com.android.axion.blur.AxBlurColors;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherPrefChangeListener;
@@ -232,8 +233,26 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 && !TextUtils.isEmpty(mInfo.title);
     }
 
+    int getAllAppsSingleLineHeight() {
+        if (!shouldShowFolderName() || mFolderName == null || mActivity == null) {
+            return 0;
+        }
+        Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
+        int lineHeight = (int) Math.ceil(fm.bottom - fm.top);
+        int specLines = Flags.enableScalabilityForDesktopExperience()
+                ? mActivity.getDeviceProfile().getAllAppsProfile().getMaxAllAppsTextLineCount()
+                : 1;
+        return lineHeight * specLines;
+    }
+
     public int getFolderLabelHeight() {
         if (shouldShowFolderName() && mFolderName != null) {
+            if (AxFolderExt.isAllAppsFolder(mInfo) && mActivity != null) {
+                return getAllAppsSingleLineHeight()
+                        + mActivity.getDeviceProfile()
+                                .getAllAppsProfile()
+                                .getIconDrawablePaddingPx();
+            }
             Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
             int textHeight = (int) Math.ceil(fm.bottom - fm.top);
             int measuredHeight = mFolderName.getMeasuredHeight();
@@ -241,9 +260,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 textHeight = measuredHeight;
             }
             int gap;
-            if (AxFolderExt.isAllAppsFolder(mInfo) && mActivity != null) {
-                gap = mActivity.getDeviceProfile().getAllAppsProfile().getIconDrawablePaddingPx();
-            } else if (mActivity != null) {
+            if (mActivity != null) {
                 float density = mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx() / 60.f;
                 gap = Math.round(6f * density);
             } else {
@@ -279,11 +296,15 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     void updateTextVisibility() {
         boolean show = shouldShowFolderName();
+        boolean isAllApps = AxFolderExt.isAllAppsFolder(mInfo);
         mFolderName.setVisibility(show ? VISIBLE : INVISIBLE);
         mFolderName.setTextVisibility(show);
         if (show && mInfo != null && !TextUtils.isEmpty(mInfo.title)
                 && TextUtils.isEmpty(mFolderName.getText())) {
-            mFolderName.setText(mInfo.title);
+            mFolderName.applyLabel(mInfo.title);
+            if (TextUtils.isEmpty(mFolderName.getText())) {
+                mFolderName.setText(mInfo.title);
+            }
         }
         if (mFolderName != null && mFolderName.getLayoutParams() instanceof FrameLayout.LayoutParams lp) {
             lp.gravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
@@ -291,7 +312,18 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             lp.height = FrameLayout.LayoutParams.WRAP_CONTENT;
             lp.topMargin = 0;
             mFolderName.setCompoundDrawables(null, null, null, null);
-            mFolderName.setPadding(0, 0, 0, 0);
+            if (isAllApps) {
+                int horizontalPadding = getResources()
+                        .getDimensionPixelSize(R.dimen.dynamic_grid_cell_padding_x);
+                boolean twoLines = mActivity != null
+                        && mActivity.getDeviceProfile().inv.enableTwoLinesInAllApps;
+                mFolderName.setSingleLine(!twoLines);
+                mFolderName.setLines(twoLines ? 2 : 1);
+                mFolderName.setMaxLines(twoLines ? 2 : 1);
+                mFolderName.setPadding(horizontalPadding, 0, horizontalPadding, 0);
+            } else {
+                mFolderName.setPadding(0, 0, 0, 0);
+            }
             mFolderName.setCenterVertically(false);
             mFolderName.setLayoutParams(lp);
         }
@@ -358,6 +390,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 : activity.getLayoutInflater();
         FolderIcon icon = (FolderIcon) inflater.inflate(resId, group, false);
 
+        icon.setClipChildren(false);
         icon.setClipToPadding(false);
         icon.mFolderName = icon.findViewById(R.id.folder_icon_name);
         icon.mDefaultLabelPaddingTop = icon.mFolderName.getPaddingTop();
@@ -1304,9 +1337,16 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                     textWidth = mFolderName.getMeasuredWidth();
                 }
                 int textLeft = 0;
-                int textTop = bgBounds.bottom + gap;
-
-                mFolderName.setPadding(0, 0, 0, 0);
+                int textTop;
+                if (isAllApps && mActivity != null) {
+                    int iconSize = mActivity.getDeviceProfile().getAllAppsProfile().getIconSizePx();
+                    int cellContentHeight = iconSize + gap + getAllAppsSingleLineHeight();
+                    int iconBoxTop = Math.max(0, (getHeight() - cellContentHeight) / 2);
+                    textTop = iconBoxTop + iconSize + gap;
+                } else {
+                    textTop = bgBounds.bottom + gap;
+                    mFolderName.setPadding(0, 0, 0, 0);
+                }
                 mFolderName.layout(textLeft, textTop, textLeft + textWidth, textTop + textHeight);
             } else {
                 mFolderName.setVisibility(INVISIBLE);

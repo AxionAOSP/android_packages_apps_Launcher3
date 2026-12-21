@@ -20,6 +20,7 @@ import static com.android.app.animation.Interpolators.ACCELERATE_DECELERATE;
 import static com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE;
 import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.ICON_OVERLAP_FACTOR;
 import static com.android.launcher3.icons.GraphicsUtils.setColorAlphaBound;
+import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -160,6 +161,30 @@ public class PreviewBackground extends DelegatedCellDrawing {
             int labelHeight,
             boolean isWorkspace,
             Rect outBounds) {
+        calculateBackgroundBounds(
+                grid,
+                availableSpaceX,
+                availableSpaceY,
+                topPadding,
+                spanX,
+                spanY,
+                labelHeight,
+                isWorkspace,
+                false,
+                outBounds);
+    }
+
+    static void calculateBackgroundBounds(
+            DeviceProfile grid,
+            int availableSpaceX,
+            int availableSpaceY,
+            int topPadding,
+            int spanX,
+            int spanY,
+            int labelHeight,
+            boolean isWorkspace,
+            boolean isAllApps,
+            Rect outBounds) {
         int previewSize = grid.folderIconSizePx;
 
         int backgroundWidth;
@@ -167,7 +192,18 @@ public class PreviewBackground extends DelegatedCellDrawing {
         int backgroundLeft;
         int backgroundTop;
 
-        if (!isWorkspace) {
+        if (isAllApps) {
+            int allAppsIconSize = grid.getAllAppsProfile().getIconSizePx();
+            previewSize = Math.round(allAppsIconSize * ICON_VISIBLE_AREA_FACTOR);
+            backgroundWidth = previewSize;
+            backgroundHeight = previewSize;
+            backgroundLeft = (availableSpaceX - backgroundWidth) / 2;
+            int cellContentHeight = (labelHeight > 0)
+                    ? (allAppsIconSize + labelHeight)
+                    : allAppsIconSize;
+            int iconBoxTop = Math.max(0, (availableSpaceY - cellContentHeight) / 2);
+            backgroundTop = iconBoxTop + (allAppsIconSize - previewSize) / 2;
+        } else if (!isWorkspace) {
             backgroundWidth = previewSize;
             backgroundHeight = previewSize;
             backgroundLeft = (availableSpaceX - backgroundWidth) / 2;
@@ -271,7 +307,11 @@ public class PreviewBackground extends DelegatedCellDrawing {
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
-        previewSize = grid.folderIconSizePx;
+        boolean isAllApps = (invalidateDelegate instanceof FolderIcon folderIcon)
+                && AxFolderExt.isAllAppsFolder(folderIcon.mInfo);
+        previewSize = isAllApps
+                ? Math.round(grid.getAllAppsProfile().getIconSizePx() * ICON_VISIBLE_AREA_FACTOR)
+                : grid.folderIconSizePx;
 
         boolean isWorkspace = (invalidateDelegate instanceof FolderIcon folderIcon)
                 && folderIcon.usesWorkspacePreviewLayout();
@@ -289,6 +329,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
             spanY,
             labelHeight,
             isWorkspace,
+            isAllApps,
             mBackgroundBounds);
         mTargetBackgroundBounds.set(mBackgroundBounds);
 

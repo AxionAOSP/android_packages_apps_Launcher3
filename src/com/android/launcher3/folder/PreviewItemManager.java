@@ -161,7 +161,13 @@ public class PreviewItemManager {
         int drawableSize = mReferenceDrawable != null
                 ? mReferenceDrawable.getIntrinsicWidth()
                 : (mIcon.mActivity != null
-                        ? mIcon.mActivity.getDeviceProfile().getWorkspaceIconProfile().getIconSizePx()
+                        ? (AxFolderExt.isAllAppsFolder(mIcon.mInfo)
+                                ? mIcon.mActivity.getDeviceProfile()
+                                        .getAllAppsProfile()
+                                        .getIconSizePx()
+                                : mIcon.mActivity.getDeviceProfile()
+                                        .getWorkspaceIconProfile()
+                                        .getIconSizePx())
                         : 0);
         int totalWidth = mIcon.getMeasuredWidth();
         int totalHeight = mIcon.getMeasuredHeight();

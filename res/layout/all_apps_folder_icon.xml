@@ -21,7 +21,7 @@
     android:focusable="true"
     android:orientation="vertical">
 
-    <com.android.launcher3.views.DoubleShadowBubbleTextView
+    <com.android.launcher3.BubbleTextView
         android:id="@+id/folder_icon_name"
         style="@style/BaseIcon.AllApps"
         android:layout_width="match_parent"

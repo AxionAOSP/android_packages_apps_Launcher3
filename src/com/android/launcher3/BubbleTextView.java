@@ -595,6 +595,11 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     public void setIsInAllAppsFolder(boolean isInAllAppsFolder) {
         mIsInAllAppsFolder = isInAllAppsFolder;
+        if (mDisplay == DISPLAY_FOLDER) {
+            mShouldShowLabel = isInAllAppsFolder
+                    ? SHOW_DRAWER_LABELS.get(getContext())
+                    : SHOW_DESKTOP_LABELS.get(getContext());
+        }
     }
 
     protected boolean shouldUseTheme() {
