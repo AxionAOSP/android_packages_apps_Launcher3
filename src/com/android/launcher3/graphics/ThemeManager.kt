@@ -18,6 +18,7 @@ package com.android.launcher3.graphics
 
 import android.content.Context
 import android.content.res.Resources
+import com.android.axion.iconloader.ThemedIconSettings
 import com.android.launcher3.LauncherPrefChangeListener
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
@@ -195,6 +196,13 @@ constructor(
                 themeKey?.run { iconThemeFactories[factoryId]?.createController(themeId) }
             }
 
+        val colorState =
+            "${ThemedIconSettings.getState(context)}," +
+                "${context.getColor(android.R.color.system_primary_light)}," +
+                "${context.getColor(android.R.color.system_primary_dark)}," +
+                "${context.getColor(android.R.color.system_primary_container_light)}," +
+                "${context.getColor(android.R.color.system_primary_container_dark)}"
+
         return IconState(
             iconMask = iconMask,
             folderRadius = folderRadius,
@@ -203,6 +211,7 @@ constructor(
             folderShape = folderShape,
             shapeRadius = shapeModel?.shapeRadius ?: DEFAULT_ICON_RADIUS,
             themeCode = themeCode,
+            colorState = colorState,
         )
     }
 
@@ -216,8 +225,9 @@ constructor(
         val isCircle: Boolean = iconShape is ShapeDelegate.Circle,
         val folderShape: ShapeDelegate,
         val shapeRadius: Float,
+        val colorState: String = "",
     ) {
-        fun toUniqueId() = "$themeCode,$isCircle"
+        fun toUniqueId() = "$themeCode,$isCircle,$colorState"
 
         val iconShapeInfo = IconShapeInfo.fromPath(iconShape.getPath(), DEFAULT_PATH_SIZE_INT)
         val folderShapeInfo = IconShapeInfo.fromPath(folderShape.getPath(), DEFAULT_PATH_SIZE_INT)

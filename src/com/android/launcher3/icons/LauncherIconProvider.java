@@ -121,7 +121,7 @@ public class LauncherIconProvider extends IconProvider {
 
     private Drawable applyThemeData(
             Drawable icon, ThemeData themeData, boolean forceOverride, int iconDpi) {
-        if (icon == null || themeData == null || icon instanceof BaseIconFactory.Extender) {
+        if (icon == null || themeData == null || icon instanceof BitmapInfo.Extender) {
             return icon;
         }
         if (icon instanceof AdaptiveIconDrawable adaptiveIcon) {
