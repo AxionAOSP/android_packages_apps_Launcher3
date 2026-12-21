@@ -217,12 +217,17 @@ public class AppsSearchContainerLayout extends ExtendedEditText
         PrivateProfileManager privateProfileManager = mAppsView.getPrivateProfileManager();
         if (privateProfileManager.isPrivateSpaceHidden()) {
             privateProfileManager.setQuietMode(false);
+            // Leave search; PrivateProfileManager will expand private space once unlocked.
+            mAppsView.resetAndScrollToPrivateSpaceHeader();
         } else if (!mAppsView.hasPrivateProfile()) {
             final Intent privateSpaceSettingsIntent =
                     ApiWrapper.INSTANCE.get(getContext()).getPrivateSpaceSettingsIntent();
             if (privateSpaceSettingsIntent != null) {
                 mLauncher.startActivitySafely(mAppsView, privateSpaceSettingsIntent, null);
             }
+        } else {
+            // Private space already exists and is not hidden; take the user to its section.
+            mAppsView.resetAndScrollToPrivateSpaceHeader();
         }
     }
 }

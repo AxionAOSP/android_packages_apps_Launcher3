@@ -834,14 +834,15 @@ public class PrivateProfileManager extends UserProfileManager {
         List<BaseAllAppsAdapter.AdapterItem> adapterItems =
                 mainAdapterHolder.mAppsList.getAdapterItems();
         Trace.beginSection("PrivateProfileManager#expandPrivateSpace");
-        if (Flags.enablePrivateSpace() && Flags.privateSpaceAnimation()
-                && mAllApps.isPersonalTab()) {
-            // Animate the text and settings icon.
+        if (Flags.enablePrivateSpace() && mAllApps.isPersonalTab()) {
             DeviceProfile deviceProfile =
                     ActivityContext.lookupContext(mAllApps.getContext()).getDeviceProfile();
             scrollForHeaderToBeVisibleInContainer(mainAdapterHolder.mRecyclerView, adapterItems,
                     getPsHeaderHeight(), deviceProfile.getAllAppsProfile().getCellHeightPx());
-            updatePrivateStateAnimator(true);
+            if (Flags.privateSpaceAnimation()) {
+                // Animate the text and settings icon.
+                updatePrivateStateAnimator(true);
+            }
         }
         Trace.endSection();
     }

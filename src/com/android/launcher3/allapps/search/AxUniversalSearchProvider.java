@@ -15,6 +15,7 @@
  */
 package com.android.launcher3.allapps.search;
 
+import static com.android.launcher3.allapps.AlphabeticalAppsList.PRIVATE_SPACE_PACKAGE;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem.SEARCH_GROUP_BOTTOM;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem.SEARCH_GROUP_MIDDLE;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem.SEARCH_GROUP_TOP;
@@ -38,6 +39,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.model.data.AppInfo;
+import com.android.launcher3.pm.UserCache;
 import com.android.launcher3.search.StringMatcherUtility;
 import com.android.launcher3.shortcuts.ShortcutRequest;
 import com.android.launcher3.util.PackageManagerHelper;
@@ -96,11 +98,18 @@ public final class AxUniversalSearchProvider {
             StringMatcherUtility.StringMatcher matcher, boolean fuzzyAppSearch) {
         ArrayList<ScoredApp> scoredApps = new ArrayList<>();
         UserManager userManager = UserManager.get(context);
+        UserCache userCache = UserCache.INSTANCE.get(context);
         int total = apps.size();
         for (int i = 0; i < total; i++) {
             AppInfo info = apps.get(i);
             if (userManager.isQuietModeEnabled(info.user)
                     || !PackageManagerHelper.isLauncherAppTarget(info.intent)) {
+                continue;
+            }
+            // The private space package can leak into the parent user; its activity finishes
+            // immediately outside the private profile, so do not surface it as a search result.
+            if (PRIVATE_SPACE_PACKAGE.equals(info.getTargetPackage())
+                    && !userCache.isPrivate(info.user)) {
                 continue;
             }
             int score = getAppMatchScore(queryText, queryTextLower, normalizedQuery, info,
