@@ -17,6 +17,7 @@ package com.android.launcher3.settings.compose
 
 import android.content.Context
 import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -48,13 +49,13 @@ import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.DraggablePreferenceGroup
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
-import com.android.launcher3.AppFilter
 import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsFolderStore
 import com.android.launcher3.allapps.AllAppsFolderStore.FolderRecord
 import com.android.launcher3.allapps.AxSmartDrawerFolderStore
 import com.android.launcher3.allapps.AxSmartDrawerManager
 import com.android.launcher3.allapps.AxSmartDrawerPinnedStore
+import com.android.launcher3.lineage.trust.HiddenAppsFilter
 import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.painterResource as drawablePainterResource
 import kotlinx.coroutines.Dispatchers
@@ -64,12 +65,15 @@ import kotlinx.coroutines.withContext
 internal fun AllAppsFoldersScreen(smartDrawer: Boolean = false) {
     val context = LocalContext.current
     val navigator = rememberAxRouteNavigator()
+    val resumeVersion = rememberResumeVersion()
     var apps by remember(context) { mutableStateOf<List<AllAppsFolderAppEntry>>(emptyList()) }
-    LaunchedEffect(context) {
+    var appsLoaded by remember(context) { mutableStateOf(false) }
+    LaunchedEffect(context, resumeVersion) {
         val loaded = withContext(Dispatchers.IO) {
             loadAllAppsFolderEntries(context)
         }
         apps = loaded
+        appsLoaded = true
     }
     var version by remember { mutableIntStateOf(0) }
     LaunchedEffect(context, smartDrawer, apps) {
@@ -80,6 +84,21 @@ internal fun AllAppsFoldersScreen(smartDrawer: Boolean = false) {
     val folders = remember(context, version, smartDrawer) {
         if (smartDrawer) AxSmartDrawerFolderStore.getFolderRecords(context)
         else AllAppsFolderStore.getFolderRecords(context)
+    }
+    val validAppKeys = remember(apps) { apps.mapTo(HashSet(apps.size)) { it.key } }
+    val visibleAppCounts = remember(context, folders, appsLoaded, validAppKeys, smartDrawer) {
+        if (!appsLoaded) {
+            emptyMap()
+        } else {
+            folders.associate { record ->
+                val keys = if (smartDrawer) {
+                    AxSmartDrawerFolderStore.getFolderAppKeys(context, record.id)
+                } else {
+                    AllAppsFolderStore.getFolderAppKeys(context, record.id)
+                }
+                record.id to keys.count { validAppKeys.contains(it) }
+            }
+        }
     }
     val selectedFolderId = navigator.route?.toIntOrNull()
 
@@ -105,6 +124,7 @@ internal fun AllAppsFoldersScreen(smartDrawer: Boolean = false) {
                 )
             } ?: AllAppsFolderListScreen(
                 folders = folders,
+                visibleAppCounts = visibleAppCounts,
                 smartDrawer = smartDrawer,
                 onSelectFolder = { navigator.navigateToNested(it.toString()) },
                 onVersionChange = { version++ },
@@ -116,6 +136,7 @@ internal fun AllAppsFoldersScreen(smartDrawer: Boolean = false) {
 @Composable
 private fun AllAppsFolderListScreen(
     folders: List<FolderRecord>,
+    visibleAppCounts: Map<Int, Int>,
     smartDrawer: Boolean,
     onSelectFolder: (Int) -> Unit,
     onVersionChange: () -> Unit,
@@ -165,7 +186,7 @@ private fun AllAppsFolderListScreen(
         items = folders,
         itemKey = { it.id },
         itemTitle = { it.title.toString() },
-        itemSummary = { folderAppCount(context, it.appCount) },
+        itemSummary = { folderAppCount(context, visibleAppCounts[it.id] ?: it.appCount) },
         deleteContentDescription = deleteLabel,
         onItemClick = { onSelectFolder(it.id) },
         onItemDelete = { pendingDeleteFolderId = it.id },
@@ -434,25 +455,45 @@ private fun seedSmartDrawerFoldersIfNeeded(
 private fun loadAllAppsFolderEntries(
     context: Context,
 ): List<AllAppsFolderAppEntry> {
-    val appFilter = AppFilter(context)
+    val appFilter = HiddenAppsFilter(context.applicationContext)
     val launcherApps = context.getSystemService(LauncherApps::class.java)
         ?: return emptyList()
     val density = context.resources.displayMetrics.densityDpi
+    val seenKeys = HashSet<String>()
     return UserCache.INSTANCE.get(context).userManagerState.getAllCachedInfos()
         .filterNot { it.iconInfo.isPrivate }
-        .flatMap { launcherApps.getActivityList(null, it.iconInfo.user) }
+        .flatMap {
+            runCatching { launcherApps.getActivityList(null, it.iconInfo.user) }
+                .getOrNull()
+                .orEmpty()
+        }
         .mapNotNull { info ->
-        val component = info.componentName
-        if (!appFilter.shouldShowApp(component)) return@mapNotNull null
-        val key = AllAppsFolderStore.encodeAppKey(context, component, info.user)
-            ?: return@mapNotNull null
-        AllAppsFolderAppEntry(
-            key = key,
-            label = info.label.toString(),
-            icon = info.getBadgedIcon(density),
-            category = AxSmartDrawerManager.resolveCategory(context, component.packageName),
-        )
-    }.sortedBy { it.label.lowercase() }
+            val component = info.componentName ?: return@mapNotNull null
+            if (component.className == PackageManager.APP_DETAILS_ACTIVITY_CLASS_NAME) {
+                return@mapNotNull null
+            }
+            if (!appFilter.shouldShowApp(component)) return@mapNotNull null
+            val activityInfo = info.activityInfo
+            if (!info.applicationInfo.isArchived) {
+                val isEnabled = runCatching {
+                    launcherApps.isActivityEnabled(component, info.user)
+                }.getOrDefault(false)
+                if (!isEnabled || !activityInfo.enabled || !activityInfo.exported
+                    || !info.applicationInfo.enabled
+                ) {
+                    return@mapNotNull null
+                }
+            }
+            val key = AllAppsFolderStore.encodeAppKey(context, component, info.user)
+                ?: return@mapNotNull null
+            if (!seenKeys.add(key)) return@mapNotNull null
+            AllAppsFolderAppEntry(
+                key = key,
+                label = info.label.toString(),
+                icon = info.getBadgedIcon(density),
+                category = AxSmartDrawerManager.resolveCategory(context, component.packageName),
+            )
+        }.sortedBy { it.label.lowercase() }
 }
 
 private data class AllAppsFolderAppEntry(
