@@ -27,9 +27,9 @@
     <!-- Displayed when user selects a shortcut for an app that is current not available [CHAR_LIMIT=none]-->
     <string name="activity_not_available">Application indisponible</string>
     <!-- SafeMode shortcut error string -->
-    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en Mode Sécurisé</string>
+    <string name="safemode_shortcut_error">L\'application téléchargée est désactivée en mode sans échec</string>
     <!-- SafeMode widget error string -->
-    <string name="safemode_widget_error">Les widgets sont désactivés en Mode Sécurisé</string>
+    <string name="safemode_widget_error">Les widgets sont désactivés en mode sans échec</string>
     <!-- Message shown when a shortcut is not available. It could have been temporarily disabled and may start working again after some time. -->
     <string name="shortcut_not_available">Raccourci non disponible</string>
     <!-- User visible name for the launcher/home screen. [CHAR_LIMIT=30] -->
@@ -353,7 +353,7 @@
     <!-- Text to indicate that the system notification dots setting is on [CHAR LIMIT=100] -->
     <string name="notification_dots_desc_on">Activées</string>
     <!-- Text to indicate that the system notification dots setting is off [CHAR LIMIT=100] -->
-    <string name="notification_dots_desc_off">Désactivées</string>
+    <string name="notification_dots_desc_off">Désactivé</string>
     <!-- Title for the dialog shown when the app does not has notification access, explaining the requirement for notification access [CHAR LIMIT=50] -->
     <string name="title_missing_notification_access">Accès aux notifications requis</string>
     <!-- Message explaining to the user that the notification access is required by the app for showing 'Notification dots' [CHAR LIMIT=NONE] -->
@@ -518,29 +518,29 @@
     <string name="ps_add_button_content_description">Installer des applications dans l\'Espace privé</string>
     <string name="ps_app_content_description">Ajoutez des fichiers et plus à l\'Espace privé</string>
     <!-- Label for private apps section in private space page -->
-    <string name="ps_private_apps_label">Private apps</string>
+    <string name="ps_private_apps_label">Applications privées</string>
     <!-- Label shown when there are no private apps -->
-    <string name="ps_no_private_apps">No private apps</string>
+    <string name="ps_no_private_apps">Aucune application privée</string>
     <!-- Label for add app button in private space -->
-    <string name="ps_add_app_button">Add app</string>
+    <string name="ps_add_app_button">Ajouter une application</string>
     <!-- Short label for add app grid icon in private space -->
     <string name="ps_add_app_short">Ajouter</string>
     <!-- Content description for private space settings button -->
-    <string name="ps_settings_content_description">Private space settings</string>
+    <string name="ps_settings_content_description">Paramètres Espace privé</string>
     <!-- Label for unlock button on private space veil -->
     <string name="ps_unlock_button">Unlock</string>
-    <string name="ps_swipe_hint">Swipe for Private space</string>
+    <string name="ps_swipe_hint">Balayez pour l\'Espace privé</string>
     <string name="ps_swipe_hint_dismiss">Compris</string>
-    <string name="folder_delete_title">Delete \"%1$s\"?</string>
-    <string name="folder_delete_message">%1$d apps will return to their default categories.</string>
+    <string name="folder_delete_title">Supprimer \"%1$s\" ?</string>
+    <string name="folder_delete_message">%1$d applications vont retourner à leur catégorie par défaut.</string>
     <string name="folder_delete_confirm">Supprimer</string>
-    <string name="folder_add_title">Add to folder</string>
-    <string name="folder_name_hint">Folder name</string>
+    <string name="folder_add_title">Ajouter au dossier</string>
+    <string name="folder_name_hint">Nom du dossier</string>
     <string name="folder_create_button">Créer</string>
-    <string name="folder_new_button">New folder</string>
+    <string name="folder_new_button">Nouveau dossier</string>
     <string name="folder_remove_button">Effacer du dossier</string>
-    <string name="folder_rename_title">Rename folder</string>
-    <string name="folder_rename_confirm">Rename</string>
+    <string name="folder_rename_title">Renommer le dossier</string>
+    <string name="folder_rename_confirm">Renommer</string>
     <string name="folder_selected_description">Sélectionné</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_back">Retour</string>
