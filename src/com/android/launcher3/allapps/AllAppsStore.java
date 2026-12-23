@@ -221,14 +221,18 @@ public class AllAppsStore {
 
     private void updateAllIcons(Consumer<BubbleTextView> action) {
         for (int i = mIconContainers.size() - 1; i >= 0; i--) {
-            ViewGroup parent = mIconContainers.get(i);
-            int childCount = parent.getChildCount();
+            updateIconsInContainer(mIconContainers.get(i), action);
+        }
+    }
 
-            for (int j = 0; j < childCount; j++) {
-                View child = parent.getChildAt(j);
-                if (child instanceof BubbleTextView) {
-                    action.accept((BubbleTextView) child);
-                }
+    private static void updateIconsInContainer(ViewGroup parent, Consumer<BubbleTextView> action) {
+        int childCount = parent.getChildCount();
+        for (int j = 0; j < childCount; j++) {
+            View child = parent.getChildAt(j);
+            if (child instanceof BubbleTextView) {
+                action.accept((BubbleTextView) child);
+            } else if (child instanceof ViewGroup) {
+                updateIconsInContainer((ViewGroup) child, action);
             }
         }
     }
