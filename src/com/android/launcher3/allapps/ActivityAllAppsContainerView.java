@@ -962,8 +962,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             return applyAllAppsBackgroundOpacity(mBottomSheetBackgroundColorLegacy);
         }
         if (!mActivityContext.isAllAppsBackgroundBlurEnabled()) {
-            // Don't apply any alpha if the blur is disabled.
-            return mBottomSheetBackgroundColorBlurFallback;
+            return applyAllAppsBackgroundOpacity(mBottomSheetBackgroundColorBlurFallback);
         }
         return applyAllAppsBackgroundOpacity(mBottomSheetBackgroundColorOverBlur);
     }

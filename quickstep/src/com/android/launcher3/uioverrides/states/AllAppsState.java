@@ -194,7 +194,8 @@ public class AllAppsState extends LauncherState {
     }
 
     private static boolean isWorkspaceVisible(DeviceProfile deviceProfile) {
-        return deviceProfile.getDeviceProperties().isTablet() || (Flags.allAppsSheetForHandheld() && Flags.allAppsBlur());
+        return deviceProfile.getDeviceProperties().isTablet()
+                || (deviceProfile.shouldShowAllAppsOnSheet() && Flags.allAppsBlur());
     }
 
     @Override
