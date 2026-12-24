@@ -103,7 +103,7 @@ internal fun IconSettingsScreen() {
         showLabels = preview.showLabels,
         hotseatIcons = preview.hotseatIcons,
         showSearchBar = preview.showSearchBar,
-        extraKey = previewKey,
+        extraKey = "$previewKey:${preview.dockPreviewKey}",
     )
 
     val iconPackPreference = rememberLauncherPreference(

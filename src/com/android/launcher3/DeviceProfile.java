@@ -149,6 +149,7 @@ public class DeviceProfile {
     public int hotseatQsbSpace;
     public int hotseatQsbWidth; // only used when isQsbInline
     public int hotseatBorderSpace;
+    private boolean mIsHotseatEnabled;
     private boolean mIsHotseatQsbEnabled;
     // Space required for the bubble bar between the hotseat and the edge of the screen. If there's
     // not enough space, the hotseat will adjust itself for the bubble bar.
@@ -243,6 +244,7 @@ public class DeviceProfile {
         mDropTargetProfile = new DropTargetProfile(0, 0, 0, 0, 0, 0, 0, 0, 0);
         hotseatQsbWidth = 0;
         hotseatBorderSpace = 0;
+        mIsHotseatEnabled = true;
         mIsHotseatQsbEnabled = false;
         mBubbleBarSpaceThresholdPx = 0;
         numShownAllAppsColumns = 0;
@@ -374,8 +376,9 @@ public class DeviceProfile {
                 res.getDimensionPixelSize(R.dimen.workspace_page_indicator_height)
         );
 
+        mIsHotseatEnabled = shouldEnableHotseat(context);
         // Whether QSB might be inline in appropriate orientation (e.g. landscape).
-        isQsbInline = isQsbInline(
+        isQsbInline = mIsHotseatEnabled && isQsbInline(
                 inv,
                 hotseatProfile,
                 mDeviceProperties,
@@ -586,6 +589,21 @@ public class DeviceProfile {
         return hotseatProfile;
     }
 
+    public boolean isHotseatEnabled() {
+        return mIsHotseatEnabled;
+    }
+
+    public boolean updateHotseatEnabled(Context context) {
+        boolean enabled = shouldEnableHotseat(context);
+        if (mIsHotseatEnabled == enabled) {
+            return false;
+        }
+        mIsHotseatEnabled = enabled;
+        updateHotseatSizes(getWorkspaceIconProfile().getIconSizePx());
+        updateWorkspacePadding(context);
+        return true;
+    }
+
     public boolean isHotseatQsbEnabled() {
         return mIsHotseatQsbEnabled && getHotseatProfile().getQsbHeight() > 0;
     }
@@ -681,6 +699,10 @@ public class DeviceProfile {
                 - getCellHorizontalSpace();
     }
 
+    private boolean shouldEnableHotseat(Context context) {
+        return LauncherPrefs.get(context).get(LauncherPrefsExt.WORKSPACE_SHOW_DOCK);
+    }
+
     private boolean shouldEnableHotseatQsb(Context context) {
         return OseWidgetManager.isSearchBarEnabled(context)
                 && getHotseatProfile().getQsbHeight() > 0;
@@ -714,6 +736,18 @@ public class DeviceProfile {
 
     /** Updates hotseatCellHeightPx and hotseatBarSizePx */
     private void updateHotseatSizes(int hotseatIconSizePx) {
+        if (!mIsHotseatEnabled) {
+            hotseatCellHeightPx = 0;
+            if (isVerticalBarLayout()) {
+                hotseatBarSizePx = 0;
+            } else if (isHotseatQsbEnabled()) {
+                hotseatBarSizePx = getHotseatQsbVisualHeight() + hotseatBarBottomSpacePx;
+            } else {
+                hotseatBarSizePx = mInsets.bottom;
+            }
+            return;
+        }
+
         // Ensure there is enough space for folder icons, which have a slightly larger radius.
         hotseatCellHeightPx = getIconSizeWithOverlap(hotseatIconSizePx);
 
@@ -933,6 +967,7 @@ public class DeviceProfile {
             );
         }
 
+        mIsHotseatEnabled = shouldEnableHotseat(context);
         mIsHotseatQsbEnabled = shouldEnableHotseatQsb(context);
         AxAllAppsDisplayPrefs.INSTANCE.get(context).applyToDeviceProfile(context, this);
 
@@ -1096,6 +1131,9 @@ public class DeviceProfile {
      * bottom of the screen.
      */
     private int getVerticalHotseatLastItemBottomOffset(Context context) {
+        if (!mIsHotseatEnabled) {
+            return mInsets.bottom;
+        }
         Rect hotseatBarPadding = getHotseatLayoutPadding(context);
         int cellHeight = calculateCellHeight(
                 mDeviceProperties.getHeightPx() - hotseatBarPadding.top - hotseatBarPadding.bottom,
@@ -1219,6 +1257,7 @@ public class DeviceProfile {
 
     /** Returns whether hotseat or QSB should be adjusted for the bubble bar. */
     public boolean shouldAdjustHotseatOrQsbForBubbleBar(Context context) {
+        if (!mIsHotseatEnabled && !isHotseatQsbEnabled()) return false;
         // only need to adjust if QSB is on top of the hotseat and there's not enough space for the
         // bubble bar to either side of the hotseat.
         if (isQsbInline) return false;
@@ -1421,6 +1460,9 @@ public class DeviceProfile {
      * Returns the number of pixels the hotseat is translated from the bottom of the screen.
      */
     private int getHotseatBarBottomPadding() {
+        if (!mIsHotseatEnabled) {
+            return isHotseatQsbEnabled() ? hotseatBarBottomSpacePx : mInsets.bottom;
+        }
         if (isTaskbarPresent || isQsbInline) { // QSB on top or inline
             return hotseatBarBottomSpacePx - (Math.abs(
                     hotseatCellHeightPx - getWorkspaceIconProfile().getIconSizePx()) / 2);

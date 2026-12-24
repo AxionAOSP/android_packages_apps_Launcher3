@@ -71,6 +71,7 @@ internal fun HomeGridScreen() {
         showLabels = preview.showLabels,
         hotseatIcons = preview.hotseatIcons,
         showSearchBar = preview.showSearchBar,
+        extraKey = preview.dockPreviewKey,
     )
     if (preview.isTablet) {
         HomeGridPreferenceGroup(
@@ -139,24 +140,26 @@ private fun HomeGridPreferenceGroup(
                 valueLabel = { stringResource(R.string.home_settings_count_value, it) },
             )
         }
-        item {
-            IntSliderPreference(
-                item = hotseatIconsItem,
-                titleRes = R.string.home_grid_hotseat_icons_title,
-                min = AxWorkspaceDisplayPrefs.MIN_GRID_SIZE,
-                max = max,
-                defaultValue = preview.defaultHotseatIcons,
-                valueOverride = {
-                    preview.gridValue(
-                        it,
-                        preview.commonHotseatIcons,
-                        preview.defaultHotseatIcons,
-                        max,
-                    )
-                },
-                resetValue = 0,
-                valueLabel = { stringResource(R.string.home_settings_count_value, it) },
-            )
+        if (preview.showDock) {
+            item {
+                IntSliderPreference(
+                    item = hotseatIconsItem,
+                    titleRes = R.string.home_grid_hotseat_icons_title,
+                    min = AxWorkspaceDisplayPrefs.MIN_GRID_SIZE,
+                    max = max,
+                    defaultValue = preview.defaultHotseatIcons,
+                    valueOverride = {
+                        preview.gridValue(
+                            it,
+                            preview.commonHotseatIcons,
+                            preview.defaultHotseatIcons,
+                            max,
+                        )
+                    },
+                    resetValue = 0,
+                    valueLabel = { stringResource(R.string.home_settings_count_value, it) },
+                )
+            }
         }
     }
 }
@@ -202,6 +205,10 @@ internal fun rememberHomePreviewState(): HomePreviewState {
     val showLabels = rememberLauncherPreference(LauncherPrefsExt.SHOW_DESKTOP_LABELS)
     val showSearchBar = rememberLauncherPreference(LauncherPrefsExt.HOTSEAT_SEARCH_BAR)
     val searchProvider = rememberLauncherPreference(LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER)
+    val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
+    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
+    val showDockBorder = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BORDER)
+    val blurEnabled = rememberLauncherPreference(LauncherPrefsExt.LAUNCHER_BLUR_ENABLED)
     val previewColumns = if (!isTablet) {
         columns.value
     } else if (isLandscape) {
@@ -244,6 +251,10 @@ internal fun rememberHomePreviewState(): HomePreviewState {
         showLabels = showLabels.value,
         showSearchBar = showSearchBar.value &&
             searchProvider.value != OseWidgetManager.SEARCH_PROVIDER_NONE,
+        showDock = showDock.value,
+        showDockBackground = showDockBackground.value,
+        showDockBorder = showDockBorder.value,
+        blurEnabled = blurEnabled.value,
     )
 }
 
@@ -269,7 +280,14 @@ internal data class HomePreviewState(
     val labelPercent: Int,
     val showLabels: Boolean,
     val showSearchBar: Boolean,
+    val showDock: Boolean,
+    val showDockBackground: Boolean,
+    val showDockBorder: Boolean,
+    val blurEnabled: Boolean,
 ) {
+    val dockPreviewKey: String
+        get() = "dock=$showDock:bg=$showDockBackground:border=$showDockBorder:blur=$blurEnabled"
+
     fun gridValue(value: Int, fallback: Int, defaultValue: Int, max: Int): Int =
         resolveGridValue(value, fallback, defaultValue, max)
 }

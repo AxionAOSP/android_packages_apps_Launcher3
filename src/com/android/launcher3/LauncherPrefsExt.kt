@@ -104,6 +104,24 @@ object LauncherPrefsExt {
             true,
             EncryptionType.SECURE_SETTINGS,
         )
+    @JvmField val WORKSPACE_SHOW_DOCK =
+        backedUpItem(
+            "pref_workspace_show_dock",
+            true,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_BACKGROUND =
+        backedUpItem(
+            "pref_workspace_dock_background",
+            false,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_BORDER =
+        backedUpItem(
+            "pref_workspace_dock_border",
+            false,
+            EncryptionType.SECURE_SETTINGS,
+        )
     @JvmField val LAUNCHER_BLUR_ENABLED =
         backedUpItem(AxBlurConfig.KEY_LAUNCHER_BLUR_ENABLED, AxBlurConfig.DEFAULT_LAUNCHER_BLUR_ENABLED, EncryptionType.SECURE_SETTINGS)
     const val LAUNCHER_BLUR_MAX_RADIUS_PX = 175
@@ -428,6 +446,9 @@ object LauncherPrefsExt {
         WORKSPACE_WALLPAPER_SCROLLING,
         DISABLE_WALLPAPER_ZOOM,
         WORKSPACE_SHOW_TOP_SHADOW,
+        WORKSPACE_SHOW_DOCK,
+        WORKSPACE_DOCK_BACKGROUND,
+        WORKSPACE_DOCK_BORDER,
         LAUNCHER_BLUR_ENABLED,
         LAUNCHER_BLUR_RADIUS_PCT,
         APP_LAUNCH_BLUR_ENABLED,

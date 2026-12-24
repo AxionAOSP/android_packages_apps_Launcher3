@@ -44,6 +44,13 @@
     <string name="home_settings_about_contributor_rmp22" translatable="false">rmp22</string>
     <string name="home_settings_about_role_development">Development</string>
     <string name="home_settings_layout_category">Layout</string>
+    <string name="home_settings_dock_category">Dock</string>
+    <string name="home_show_dock_title">Show dock</string>
+    <string name="home_show_dock_summary">Display pinned apps at the bottom of the home screen</string>
+    <string name="home_dock_background_title">Dock background</string>
+    <string name="home_dock_background_summary">Show a capsule bar behind dock apps</string>
+    <string name="home_dock_border_title">Dock outline</string>
+    <string name="home_dock_border_summary">Draw a subtle glass border around the dock bar</string>
     <string name="home_settings_icons_category">Icons</string>
     <string name="icon_settings_title">Icon settings</string>
     <string name="icon_settings_summary">Choose icon packs and themed icon sources</string>

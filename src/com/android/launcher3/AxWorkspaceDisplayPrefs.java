@@ -21,6 +21,7 @@ import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_GRID_ROWS;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_HOTSEAT_ICONS;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_ICON_SCALE;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_LABEL_SCALE;
+import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_SHOW_DOCK;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_TABLET_LANDSCAPE_GRID_COLUMNS;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_TABLET_LANDSCAPE_GRID_ROWS;
 import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_TABLET_LANDSCAPE_HOTSEAT_ICONS;
@@ -56,7 +57,8 @@ public final class AxWorkspaceDisplayPrefs extends AxPreferenceFeature {
             WORKSPACE_TABLET_LANDSCAPE_GRID_ROWS,
             WORKSPACE_TABLET_LANDSCAPE_HOTSEAT_ICONS,
             WORKSPACE_ICON_SCALE,
-            WORKSPACE_LABEL_SCALE);
+            WORKSPACE_LABEL_SCALE,
+            WORKSPACE_SHOW_DOCK);
 
     @Inject
     public AxWorkspaceDisplayPrefs() {

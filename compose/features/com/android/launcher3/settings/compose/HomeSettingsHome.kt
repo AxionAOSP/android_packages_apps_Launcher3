@@ -36,6 +36,8 @@ internal fun HomeScreen(
 ) {
     val showRotation = remember { shouldShowRotationPreference(activity) }
     val googleSearchVisible = rememberPackageEnabled(SEARCH_PACKAGE)
+    val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
+    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
     PreferenceGroup(title = stringResource(R.string.home_settings_layout_category)) {
         item {
             CategoryPreference(
@@ -43,6 +45,33 @@ internal fun HomeScreen(
                 summaryRes = R.string.home_grid_summary,
                 onClick = { onNavigate(HomeSettingsRoutes.HOME_GRID) },
             )
+        }
+    }
+    PreferenceGroup(title = stringResource(R.string.home_settings_dock_category)) {
+        item {
+            BooleanPreference(
+                item = LauncherPrefsExt.WORKSPACE_SHOW_DOCK,
+                titleRes = R.string.home_show_dock_title,
+                summaryRes = R.string.home_show_dock_summary,
+            )
+        }
+        if (showDock.value) {
+            item {
+                BooleanPreference(
+                    item = LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND,
+                    titleRes = R.string.home_dock_background_title,
+                    summaryRes = R.string.home_dock_background_summary,
+                )
+            }
+            if (showDockBackground.value) {
+                item {
+                    BooleanPreference(
+                        item = LauncherPrefsExt.WORKSPACE_DOCK_BORDER,
+                        titleRes = R.string.home_dock_border_title,
+                        summaryRes = R.string.home_dock_border_summary,
+                    )
+                }
+            }
         }
     }
     PreferenceGroup(title = stringResource(R.string.home_settings_labels_category)) {
