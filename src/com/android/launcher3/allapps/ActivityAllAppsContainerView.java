@@ -32,6 +32,7 @@ import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_RESULT_IN_A
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_RESULT_MEDIA;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_RESULT_QUICK_ANSWERS;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_RESULT_SETTINGS;
+import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_BAR_BOTTOM;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_RESULT_WEB;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SHOW_SCROLLBAR;
 import static com.android.launcher3.allapps.ActivityAllAppsContainerView.AdapterHolder.MAIN;
@@ -73,6 +74,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
+import android.view.WindowInsetsAnimation;
 import android.widget.Button;
 import android.widget.RelativeLayout;
 
@@ -193,6 +195,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     private boolean mIsSearching;
     private boolean mRebindAdaptersAfterSearchAnimation;
     private int mNavBarScrimHeight = 0;
+    private int mImeBottomInset = 0;
+    private int mDefaultSearchTopMarginPx = 0;
+    private int mDefaultSearchFieldHeightPx = 0;
+    private int mBottomSearchMarginPx = 0;
+    private float mBottomSearchElevationPx = 0f;
     private SearchRecyclerView mSearchRecyclerView;
     protected SearchAdapterProvider<?> mMainAdapterProvider;
     private View mBottomSheetHandleArea;
@@ -247,6 +254,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 UserCache.INSTANCE.get(mActivityContext));
         mPrivateSpaceBottomExtraSpace = context.getResources().getDimensionPixelSize(
                 R.dimen.ps_extra_bottom_padding);
+        float density = context.getResources().getDisplayMetrics().density;
+        mDefaultSearchFieldHeightPx = context.getResources().getDimensionPixelSize(
+                R.dimen.all_apps_search_bar_field_height);
+        mBottomSearchMarginPx = Math.round(10f * density);
+        mBottomSearchElevationPx = 4f * density;
         mAH = Arrays.asList(null, null, null);
         mNavBarScrimPaint = new Paint();
         mNavBarScrimPaint.setColor(Themes.getNavBarScrimColor(mActivityContext));
@@ -307,19 +319,58 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mFastScroller = findViewById(R.id.fast_scroller);
         mFastScroller.setPopupView(findViewById(R.id.fast_scroller_popup));
         mFastScrollLetterLayout = findViewById(R.id.scroll_letter_layout);
-        setClipChildren(false);
 
         mSearchContainer = inflateSearchBar();
+        if (mSearchContainer.getLayoutParams() instanceof MarginLayoutParams mlp) {
+            mDefaultSearchTopMarginPx = mlp.topMargin;
+        } else {
+            mDefaultSearchTopMarginPx = Math.round(8f * getResources().getDisplayMetrics().density);
+        }
         if (!isSearchBarFloating()) {
             // Add the search box above everything else in this container (if the flag is enabled,
             // it's added to drag layer in onAttach instead).
             addView(mSearchContainer);
-            // The search container is visually at the top of the all apps UI, and should thus be
-            // focused by default. It's added to end of the children list, so it needs to be
-            // explicitly marked as focused by default.
-            mSearchContainer.setFocusedByDefault(true);
+            mSearchContainer.setFocusedByDefault(!isSearchBarAtBottom());
+            mSearchContainer.addOnLayoutChangeListener(
+                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                        if (isSearchBarAtBottom() && (bottom - top) != (oldBottom - oldTop)) {
+                            applyAdapterSideAndBottomPaddings(mActivityContext.getDeviceProfile());
+                            updateFastScrollerBottomMargin();
+                        }
+                    });
         }
         mSearchUiManager = (SearchUiManager) mSearchContainer;
+        setWindowInsetsAnimationCallback(
+                new WindowInsetsAnimation.Callback(
+                        WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                    @NonNull
+                    @Override
+                    public WindowInsets onProgress(
+                            @NonNull WindowInsets insets,
+                            @NonNull List<WindowInsetsAnimation> runningAnimations) {
+                        if (isSearchBarAtBottom()) {
+                            int imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                            if (imeBottom != mImeBottomInset) {
+                                mImeBottomInset = imeBottom;
+                                updateBottomSearchBarImeTranslation();
+                            }
+                        }
+                        return insets;
+                    }
+
+                    @Override
+                    public void onEnd(@NonNull WindowInsetsAnimation animation) {
+                        if (isSearchBarAtBottom()) {
+                            WindowInsets rootInsets = getRootWindowInsets();
+                            if (rootInsets != null) {
+                                mImeBottomInset =
+                                        rootInsets.getInsets(WindowInsets.Type.ime()).bottom;
+                            }
+                            updateBottomSearchBarImeTranslation();
+                            applyAdapterSideAndBottomPaddings(mActivityContext.getDeviceProfile());
+                        }
+                    }
+                });
     }
 
     public List<AllAppsRow> getAdditionalHeaderRows() {
@@ -358,6 +409,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         mSearchUiManager.initializeSearch(this);
+        updateSearchBarPositionLayout();
     }
 
     @Override
@@ -372,7 +424,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         mActivityContext.addOnDeviceProfileChangeListener(this);
         LauncherPrefs.get(getContext()).addListener(this, ALL_APPS_BG_OPACITY,
-                ALL_APPS_SHOW_SCROLLBAR, ALL_APPS_SEARCH_RESULT_APPS,
+                ALL_APPS_SHOW_SCROLLBAR, ALL_APPS_SEARCH_BAR_BOTTOM, ALL_APPS_SEARCH_RESULT_APPS,
                 ALL_APPS_SEARCH_RESULT_APP_ACTIONS, ALL_APPS_SEARCH_RESULT_QUICK_ANSWERS,
                 ALL_APPS_SEARCH_RESULT_SETTINGS, ALL_APPS_SEARCH_RESULT_CONTACTS,
                 ALL_APPS_SEARCH_RESULT_IMAGES, ALL_APPS_SEARCH_RESULT_FILES,
@@ -387,7 +439,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         LauncherPrefs.get(getContext()).removeListener(this, ALL_APPS_BG_OPACITY,
-                ALL_APPS_SHOW_SCROLLBAR, ALL_APPS_SEARCH_RESULT_APPS,
+                ALL_APPS_SHOW_SCROLLBAR, ALL_APPS_SEARCH_BAR_BOTTOM, ALL_APPS_SEARCH_RESULT_APPS,
                 ALL_APPS_SEARCH_RESULT_APP_ACTIONS, ALL_APPS_SEARCH_RESULT_QUICK_ANSWERS,
                 ALL_APPS_SEARCH_RESULT_SETTINGS, ALL_APPS_SEARCH_RESULT_CONTACTS,
                 ALL_APPS_SEARCH_RESULT_IMAGES, ALL_APPS_SEARCH_RESULT_FILES,
@@ -406,6 +458,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             invalidateHeader();
         } else if (ALL_APPS_SHOW_SCROLLBAR.getSharedPrefKey().equals(key)) {
             setScrollbarVisibility(!isSearching());
+        } else if (ALL_APPS_SEARCH_BAR_BOTTOM.getSharedPrefKey().equals(key)) {
+            updateSearchBarPositionLayout();
         } else if (isSearchPreference(key)) {
             mSearchUiManager.refreshResults();
         }
@@ -763,15 +817,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mActivityContext.getActivityComponent().getSharedAppsPool());
         setupHeader();
-
-        if (isSearchBarFloating()) {
-            // Keep the scroller above the search bar.
-            RelativeLayout.LayoutParams scrollerLayoutParams =
-                    (LayoutParams) mFastScroller.getLayoutParams();
-            scrollerLayoutParams.bottomMargin = mSearchContainer.getHeight()
-                    + getResources().getDimensionPixelSize(
-                            R.dimen.fastscroll_bottom_margin_floating_search);
-        }
+        updateFastScrollerBottomMargin();
 
         mAllAppsStore.registerIconContainer(mAH.get(AdapterHolder.MAIN).mRecyclerView);
         mAllAppsStore.registerIconContainer(mAH.get(AdapterHolder.WORK).mRecyclerView);
@@ -842,6 +888,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (isSearchBarFloating()) {
             alignParentTop(rvContainer, showTabs);
             alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
+        } else if (isSearchBarAtBottom()) {
+            alignParentTop(rvContainer, showTabs);
+            layoutAboveSearchContainer(rvContainer);
+            alignParentTop(getSearchRecyclerView(), /* tabs= */ false);
+            layoutAboveSearchContainer(getSearchRecyclerView());
         } else {
             layoutBelowSearchContainer(rvContainer, showTabs);
             layoutBelowSearchContainer(getSearchRecyclerView(), /* tabs= */ false);
@@ -863,12 +914,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 tabsHidden);
 
         int padding = mHeader.getMaxTranslation();
+        boolean searchAtBottom = isSearchBarAtBottom();
+        int bottomSearchTopClearance = searchAtBottom ? getBottomSearchTopClearancePx() : 0;
         for (int i = 0; i < mAH.size(); i++) {
             final AdapterHolder adapterHolder = mAH.get(i);
             // Search and other adapters need to be handled a bit differently; otherwise, when
             // when leaving search, the All Apps view may be noticeably shifted downward because
             // its padding was unnecessarily impacted, and never restored, upon entering search.
-            if (i != AdapterHolder.SEARCH && !tabsHidden && mHeader.getFloatingRowsHeight() == 0) {
+            if (searchAtBottom) {
+                if (i == AdapterHolder.SEARCH) {
+                    adapterHolder.mPadding.top = bottomSearchTopClearance;
+                } else if (!tabsHidden && mHeader.getFloatingRowsHeight() == 0) {
+                    adapterHolder.mPadding.top = 0;
+                } else {
+                    adapterHolder.mPadding.top = Math.max(padding, bottomSearchTopClearance);
+                }
+            } else if (i != AdapterHolder.SEARCH && !tabsHidden
+                    && mHeader.getFloatingRowsHeight() == 0) {
                 // Only the Search adapter needs padding when there are tabs but no floating rows.
                 adapterHolder.mPadding.top = 0;
             } else {
@@ -883,7 +945,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginConnected(row, mActivityContext));
 
         removeCustomRules(mHeader);
-        if (isSearchBarFloating()) {
+        if (isSearchBarFloating() || isSearchBarAtBottom()) {
             alignParentTop(mHeader, false /* includeTabsMargin */);
         } else {
             layoutBelowSearchContainer(mHeader, false /* includeTabsMargin */);
@@ -901,7 +963,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     @Override
     public void addChildrenForAccessibility(ArrayList<View> arrayList) {
         super.addChildrenForAccessibility(arrayList);
-        if (!Flags.floatingSearchBar()) {
+        if (!Flags.floatingSearchBar() && !isSearchBarAtBottom()) {
             // Searchbox container is visually at the top of the all apps UI but it's present in
             // end of the children list.
             // We need to move the searchbox to the top in a11y tree for a11y services to read the
@@ -928,6 +990,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         getSearchView().setBackgroundResource(R.drawable.bg_all_apps_searchbox);
         if (mSearchUiManager.getEditText() == null) {
+            return;
+        }
+
+        if (isSearchBarAtBottom()) {
+            mSearchUiManager.setBackgroundVisibility(true, 1f);
             return;
         }
 
@@ -988,6 +1055,160 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
      */
     protected boolean isSearchBarFloating() {
         return mSearchUiDelegate.isSearchBarFloating();
+    }
+
+    public boolean isSearchBarAtBottom() {
+        return !isSearchBarFloating() && mAllAppsDisplayPrefs.isSearchBarAtBottom(getContext());
+    }
+
+    private int getBottomSearchBarHeightPx() {
+        return mSearchContainer != null && mSearchContainer.getHeight() > 0
+                ? mSearchContainer.getHeight()
+                : mDefaultSearchFieldHeightPx;
+    }
+
+    private int getBottomSearchTopClearancePx() {
+        float density = getResources().getDisplayMetrics().density;
+        int handleHeight = mBottomSheetHandleArea != null
+                && mBottomSheetHandleArea.getLayoutParams() != null
+                && mBottomSheetHandleArea.getLayoutParams().height > 0
+                ? mBottomSheetHandleArea.getLayoutParams().height
+                : getResources().getDimensionPixelSize(R.dimen.bottom_sheet_handle_area_height);
+        return Math.max(mHeader.getPaddingTop(), handleHeight) + Math.round(8f * density);
+    }
+
+    private int getBottomSearchRestingMarginPx() {
+        float density = getResources().getDisplayMetrics().density;
+        if (mNavBarScrimHeight > 0) {
+            return Math.max(mInsets.bottom, mNavBarScrimHeight) + Math.round(8f * density);
+        }
+        return Math.max(mInsets.bottom + Math.round(4f * density), Math.round(20f * density));
+    }
+
+    private int getBottomSearchBarClearancePx() {
+        if (!isSearchBarAtBottom()) {
+            return 0;
+        }
+        return getBottomSearchBarHeightPx() + mBottomSearchMarginPx;
+    }
+
+    private int getBottomSearchBarImeLiftPx() {
+        if (!isSearchBarAtBottom() || mImeBottomInset <= 0) {
+            return 0;
+        }
+        int restingBottom = getBottomSearchRestingMarginPx();
+        return Math.max(0, mImeBottomInset + Math.round(6f * getResources().getDisplayMetrics().density) - restingBottom);
+    }
+
+    private void updateBottomSearchBarImeTranslation() {
+        if (mSearchContainer == null) {
+            return;
+        }
+        if (isSearchBarAtBottom()) {
+            int imeLift = getBottomSearchBarImeLiftPx();
+            mSearchContainer.setTranslationY(-imeLift);
+            if (mHeader != null) {
+                mHeader.setRvBottomClipOffset(imeLift > 0 ? imeLift : 0);
+            }
+        } else {
+            mSearchContainer.setTranslationY(0f);
+            if (mHeader != null) {
+                mHeader.setRvBottomClipOffset(0);
+            }
+        }
+    }
+
+    private void updateFastScrollerBottomMargin() {
+        if (mFastScroller == null) {
+            return;
+        }
+        int extraMargin = getResources().getDimensionPixelSize(
+                R.dimen.fastscroll_bottom_margin_floating_search);
+        int bottomMargin = 0;
+        if (isSearchBarFloating()) {
+            bottomMargin = mSearchContainer.getHeight() + extraMargin;
+        } else if (isSearchBarAtBottom()) {
+            bottomMargin = getBottomSearchRestingMarginPx()
+                    + getBottomSearchBarClearancePx() + extraMargin;
+        }
+        if (mFastScroller.getLayoutParams() instanceof RelativeLayout.LayoutParams scrollerLp
+                && scrollerLp.bottomMargin != bottomMargin) {
+            scrollerLp.bottomMargin = bottomMargin;
+            mFastScroller.setLayoutParams(scrollerLp);
+        }
+        if (mFastScrollLetterLayout != null
+                && mFastScrollLetterLayout.getLayoutParams()
+                        instanceof RelativeLayout.LayoutParams letterLp
+                && letterLp.bottomMargin != bottomMargin) {
+            letterLp.bottomMargin = bottomMargin;
+            mFastScrollLetterLayout.setLayoutParams(letterLp);
+        }
+    }
+
+    private void updateSearchBarPositionLayout() {
+        if (mSearchContainer == null || isSearchBarFloating()) {
+            return;
+        }
+        DeviceProfile grid = mActivityContext.getDeviceProfile();
+        boolean atBottom = isSearchBarAtBottom();
+        if (mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams lp) {
+            lp.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
+            lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            if (atBottom) {
+                lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+                lp.topMargin = 0;
+                lp.bottomMargin = getBottomSearchRestingMarginPx();
+            } else {
+                lp.topMargin = grid.getDeviceProperties().isTablet()
+                        ? mInsets.top
+                        : mDefaultSearchTopMarginPx;
+                lp.bottomMargin = 0;
+            }
+            mSearchContainer.setLayoutParams(lp);
+        }
+        getSearchView().setBackgroundResource(R.drawable.bg_all_apps_searchbox);
+        mSearchContainer.setElevation(atBottom ? mBottomSearchElevationPx : 0f);
+        mSearchContainer.setFocusedByDefault(!atBottom);
+        if (atBottom && mSearchUiManager != null) {
+            mSearchUiManager.setBackgroundVisibility(true, 1f);
+        }
+        updateBottomSearchBarImeTranslation();
+
+        View rvContainer = getAppsRecyclerViewContainer();
+        if (rvContainer != null) {
+            removeCustomRules(rvContainer);
+            if (atBottom) {
+                alignParentTop(rvContainer, mUsingTabs);
+                layoutAboveSearchContainer(rvContainer);
+            } else {
+                layoutBelowSearchContainer(rvContainer, mUsingTabs);
+            }
+        }
+        SearchRecyclerView searchRv = getSearchRecyclerView();
+        if (searchRv != null) {
+            removeCustomRules(searchRv);
+            if (atBottom) {
+                alignParentTop(searchRv, false /* includeTabsMargin */);
+                layoutAboveSearchContainer(searchRv);
+            } else {
+                layoutBelowSearchContainer(searchRv, false /* includeTabsMargin */);
+            }
+        }
+
+        if (!grid.isVerticalBarLayout() || FeatureFlags.enableResponsiveWorkspace()) {
+            int topPadding = grid.allAppsPadding.top;
+            if (atBottom && !grid.shouldShowAllAppsOnSheet()) {
+                topPadding += getResources().getDimensionPixelSize(
+                        R.dimen.all_apps_additional_top_padding_floating_search);
+            }
+            setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
+        }
+
+        setupHeader();
+        applyAdapterSideAndBottomPaddings(grid);
+        updateFastScrollerBottomMargin();
+        invalidateHeader();
+        requestLayout();
     }
 
     /**
@@ -1075,6 +1296,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                         : 0;
     }
 
+    private void layoutAboveSearchContainer(View v) {
+        if (!(v.getLayoutParams() instanceof RelativeLayout.LayoutParams layoutParams)) {
+            return;
+        }
+        layoutParams.addRule(RelativeLayout.ABOVE, R.id.search_container_all_apps);
+        layoutParams.bottomMargin = mBottomSearchMarginPx;
+    }
+
     private void removeCustomRules(View v) {
         if (!(v.getLayoutParams() instanceof RelativeLayout.LayoutParams)) {
             return;
@@ -1085,6 +1314,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         layoutParams.removeRule(RelativeLayout.ALIGN_TOP);
         layoutParams.removeRule(RelativeLayout.ALIGN_PARENT_TOP);
         layoutParams.removeRule(RelativeLayout.BELOW);
+        layoutParams.bottomMargin = 0;
     }
 
     protected BaseAllAppsAdapter createAdapter(AlphabeticalAppsList appsList) {
@@ -1346,11 +1576,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         if (!grid.isVerticalBarLayout() || FeatureFlags.enableResponsiveWorkspace()) {
             int topPadding = grid.allAppsPadding.top;
-            if (isSearchBarFloating() && !grid.shouldShowAllAppsOnSheet()) {
+            if ((isSearchBarFloating() || isSearchBarAtBottom())
+                    && !grid.shouldShowAllAppsOnSheet()) {
                 topPadding += getResources().getDimensionPixelSize(
                         R.dimen.all_apps_additional_top_padding_floating_search);
             }
             setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
+        }
+        if (isSearchBarAtBottom()
+                && mSearchContainer != null
+                && mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams lp) {
+            lp.bottomMargin = getBottomSearchRestingMarginPx();
+            mSearchContainer.setLayoutParams(lp);
+            updateBottomSearchBarImeTranslation();
+            updateFastScrollerBottomMargin();
         }
         InsettableFrameLayout.dispatchInsets(this, insets);
     }
@@ -1372,6 +1611,18 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     @Override
     public WindowInsets dispatchApplyWindowInsets(WindowInsets insets) {
         mNavBarScrimHeight = computeNavBarScrimHeight(insets);
+        mImeBottomInset = insets.getInsets(WindowInsets.Type.ime()).bottom;
+        if (isSearchBarAtBottom()
+                && mSearchContainer != null
+                && mSearchContainer.getLayoutParams() instanceof RelativeLayout.LayoutParams lp) {
+            int targetBottomMargin = getBottomSearchRestingMarginPx();
+            if (lp.bottomMargin != targetBottomMargin) {
+                lp.bottomMargin = targetBottomMargin;
+                mSearchContainer.setLayoutParams(lp);
+            }
+            updateBottomSearchBarImeTranslation();
+            updateFastScrollerBottomMargin();
+        }
         applyAdapterSideAndBottomPaddings(mActivityContext.getDeviceProfile());
         return super.dispatchApplyWindowInsets(insets);
     }
@@ -1412,7 +1663,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     private void applyAdapterSideAndBottomPaddings(DeviceProfile grid) {
-        int bottomPadding = Math.max(mInsets.bottom, mNavBarScrimHeight);
+        int bottomPadding = isSearchBarAtBottom()
+                ? Math.round(8f * getResources().getDisplayMetrics().density)
+                : Math.max(mInsets.bottom, mNavBarScrimHeight);
         mAH.forEach(adapterHolder -> {
             adapterHolder.mPadding.bottom = bottomPadding;
             adapterHolder.mPadding.left = grid.allAppsPadding.left;
@@ -1655,7 +1908,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         final FloatingHeaderView headerView = getFloatingHeaderView();
         if (hasBottomSheet) {
             // Start adding header protection if search bar or tabs will attach to the top.
-            if (!isSearchBarFloating() || mUsingTabs) {
+            if ((!isSearchBarFloating() && !isSearchBarAtBottom()) || mUsingTabs) {
                 mTmpRectF.set(
                         leftWithScale,
                         topWithScale,
@@ -1731,7 +1984,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     /** Returns the position of the bottom edge of the header */
     public int getHeaderBottom() {
         int bottom = (int) getTranslationY() + mHeader.getClipTop();
-        if (isSearchBarFloating()) {
+        if (isSearchBarFloating() || isSearchBarAtBottom()) {
             if (mActivityContext.getDeviceProfile().shouldShowAllAppsOnSheet()) {
                 return bottom + mBottomSheetBackground.getTop();
             }
@@ -1823,6 +2076,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 }
                 if (isSearchBarFloating()) {
                     bottomOffset += mSearchContainer.getHeight();
+                } else if (isSearchBarAtBottom()) {
+                    bottomOffset += getBottomSearchBarImeLiftPx();
                 }
                 mRecyclerView.setPadding(mPadding.left, mPadding.top, mPadding.right,
                         mPadding.bottom + bottomOffset);

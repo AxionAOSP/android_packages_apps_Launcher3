@@ -22,6 +22,7 @@ import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_ROW_SCALE;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_SIDE_PADDING_SCALE;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_HAPTIC_FEEDBACK;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_REMEMBER_POSITION;
+import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_BAR_BOTTOM;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SHOW_SCROLLBAR;
 
 import android.content.Context;
@@ -81,6 +82,10 @@ public final class AxAllAppsDisplayPrefs extends AxPreferenceFeature {
 
     public boolean shouldPlayOpenHaptic(Context context) {
         return LauncherPrefs.get(context).get(ALL_APPS_HAPTIC_FEEDBACK);
+    }
+
+    public boolean isSearchBarAtBottom(Context context) {
+        return LauncherPrefs.get(context).get(ALL_APPS_SEARCH_BAR_BOTTOM);
     }
 
     public void applyToInvariantProfile(Context context, InvariantDeviceProfile inv) {

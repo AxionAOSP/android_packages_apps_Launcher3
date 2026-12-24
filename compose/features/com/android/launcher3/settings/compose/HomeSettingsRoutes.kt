@@ -129,6 +129,7 @@ internal object HomeSettingsRoutes {
             KEY_SEARCH_PERMISSION_STORAGE,
             KEY_SEARCH_PERMISSION_CALENDAR,
             KEY_DRAWER_OPEN_KEYBOARD,
+            KEY_DRAWER_BOTTOM_SEARCH_BAR,
             KEY_HOTSEAT_SEARCH_BAR,
             KEY_HOTSEAT_SEARCH_PROVIDER,
             KEY_SUGGESTIONS -> SEARCH

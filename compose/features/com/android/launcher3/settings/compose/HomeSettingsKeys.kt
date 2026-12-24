@@ -70,6 +70,7 @@ internal const val KEY_ALL_APPS_DRAWER_OPTIONS = "settings_screen_all_apps_drawe
 internal const val KEY_ALL_APPS_SMART_DRAWER_FOLDERS = "pref_all_apps_smart_drawer_folders"
 internal const val KEY_ALL_APPS_SEARCH_RESULTS = "settings_screen_all_apps_search_results"
 internal const val KEY_DRAWER_OPEN_KEYBOARD = "pref_drawer_open_keyboard"
+internal const val KEY_DRAWER_BOTTOM_SEARCH_BAR = "pref_all_apps_search_bar_bottom"
 internal const val KEY_ALLAPPS_THEMED_ICONS = "pref_allapps_themed_icons"
 internal const val KEY_DRAWER_LABELS = "pref_drawer_show_labels"
 internal const val KEY_ALL_APPS_BG_OPACITY = "pref_all_apps_bg_opacity"

@@ -348,6 +348,13 @@ internal fun SearchScreen(activity: Activity) {
     PreferenceGroup(title = stringResource(R.string.search_app_drawer_category)) {
         item {
             BooleanPreference(
+                item = LauncherPrefsExt.ALL_APPS_SEARCH_BAR_BOTTOM,
+                titleRes = R.string.drawer_bottom_search_bar_title,
+                summaryRes = R.string.drawer_bottom_search_bar_summary,
+            )
+        }
+        item {
+            BooleanPreference(
                 item = LauncherPrefsExt.DRAWER_OPEN_KEYBOARD,
                 titleRes = R.string.drawer_open_keyboard_title,
                 summaryRes = R.string.drawer_open_keyboard_summary,

@@ -227,6 +227,13 @@ internal fun AllAppsDrawerScreen(onNavigate: (String) -> Unit) {
     PreferenceGroup(title = stringResource(R.string.all_apps_drawer_behavior_category)) {
         item {
             BooleanPreference(
+                item = LauncherPrefsExt.ALL_APPS_SEARCH_BAR_BOTTOM,
+                titleRes = R.string.drawer_bottom_search_bar_title,
+                summaryRes = R.string.drawer_bottom_search_bar_summary,
+            )
+        }
+        item {
+            BooleanPreference(
                 item = LauncherPrefsExt.SHOW_ALLAPPS_PREDICTIONS,
                 titleRes = R.string.drawer_predictions_title,
                 summaryRes = R.string.drawer_predictions_summary,

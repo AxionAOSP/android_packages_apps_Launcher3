@@ -111,7 +111,12 @@ public class AppsSearchContainerLayout extends ExtendedEditText
                 Math.round(ICON_VISIBLE_AREA_FACTOR * dp.getAllAppsProfile().getIconSizePx());
         int iconPadding = Math.max(0, cellWidth - iconVisibleSize);
 
-        int myWidth = Math.min(myRequestedWidth,
+        int maxAllowedWidth = myRequestedWidth;
+        if (mAppsView != null && mAppsView.isSearchBarAtBottom()) {
+            int minSideMargin = Math.round(16f * getResources().getDisplayMetrics().density);
+            maxAllowedWidth = Math.max(0, myRequestedWidth - minSideMargin * 2);
+        }
+        int myWidth = Math.min(maxAllowedWidth,
                 rowWidth - iconPadding + getPaddingLeft() + getPaddingRight());
         super.onMeasure(makeMeasureSpec(myWidth, EXACTLY), heightMeasureSpec);
     }
@@ -128,7 +133,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
         int shift = expectedLeft - left;
         setTranslationX(shift);
 
-        offsetTopAndBottom(mContentOverlap);
+        if (mAppsView == null || !mAppsView.isSearchBarAtBottom()) {
+            offsetTopAndBottom(mContentOverlap);
+        }
     }
 
     @Override
@@ -201,7 +208,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
     @Override
     public void setInsets(Rect insets) {
         MarginLayoutParams mlp = (MarginLayoutParams) getLayoutParams();
-        if (mAppsView.getSearchUiDelegate().isSearchBarFloating()
+        if (mAppsView != null && mAppsView.isSearchBarAtBottom()) {
+            mlp.topMargin = 0;
+        } else if (mAppsView.getSearchUiDelegate().isSearchBarFloating()
                 || mLauncher.getDeviceProfile().getDeviceProperties().isTablet()) {
             mlp.topMargin = insets.top;
         }
