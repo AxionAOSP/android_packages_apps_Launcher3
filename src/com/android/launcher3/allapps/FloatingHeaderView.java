@@ -104,6 +104,7 @@ public class FloatingHeaderView extends LinearLayout implements
     private int mTranslationY;
 
     private boolean mForwardToRecyclerView;
+    private boolean mUpdatingHeight;
 
     protected boolean mTabsHidden;
     protected int mMaxTranslation;
@@ -204,14 +205,27 @@ public class FloatingHeaderView extends LinearLayout implements
 
     @Override
     public void onHeightUpdated() {
-        int oldMaxHeight = mMaxTranslation;
-        updateExpectedHeight();
-
-        if (mMaxTranslation != oldMaxHeight || mFloatingRowsCollapsed) {
-            ActivityAllAppsContainerView parent = (ActivityAllAppsContainerView) getParent();
-            if (parent != null) {
-                parent.setupHeader();
+        if (mUpdatingHeight) {
+            return;
+        }
+        mUpdatingHeight = true;
+        try {
+            int oldMaxHeight = mMaxTranslation;
+            if (isSetUp()) {
+                for (FloatingHeaderRow row : mAllRows) {
+                    row.setup(this, mAllRows, mTabsHidden);
+                }
             }
+            updateExpectedHeight();
+
+            if (mMaxTranslation != oldMaxHeight || mFloatingRowsCollapsed) {
+                ActivityAllAppsContainerView parent = (ActivityAllAppsContainerView) getParent();
+                if (parent != null) {
+                    parent.setupHeader();
+                }
+            }
+        } finally {
+            mUpdatingHeight = false;
         }
     }
 

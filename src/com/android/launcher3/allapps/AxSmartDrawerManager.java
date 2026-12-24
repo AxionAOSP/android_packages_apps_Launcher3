@@ -217,9 +217,6 @@ public final class AxSmartDrawerManager extends AxPreferenceFeature {
             if (app != null) {
                 predictions.add(app);
             }
-            if (predictions.size() == 4) {
-                break;
-            }
         }
         return predictions;
     }

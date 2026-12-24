@@ -213,17 +213,35 @@ public final class AxSmartDrawerAdapter {
 
         private void bindRow(ActivityContext activityContext, List<AppInfo> apps,
                 @Nullable View.OnFocusChangeListener focusListener) {
-            int gap = dp(this, CARD_GAP_DP);
-            int size = dp(this, BIG_ICON_DP);
-            for (int i = 0; i < Math.min(apps.size(), 4); i++) {
-                BubbleTextView icon = createIcon(activityContext, apps.get(i), size,
-                        focusListener, true);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-                if (i != 0) {
-                    lp.leftMargin = gap;
-                }
+            int maxCols = Math.max(1, activityContext.getDeviceProfile().numShownAllAppsColumns);
+            int rowHeight = dp(this, BIG_ICON_DP);
+            mPreviewContainer.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            mPreviewContainer.setWeightSum(maxCols);
+            int count = Math.min(apps.size(), maxCols);
+            for (int i = 0; i < count; i++) {
+                BubbleTextView icon = createRowIcon(activityContext, apps.get(i), rowHeight,
+                        focusListener);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, rowHeight, 1f);
                 mPreviewContainer.addView(icon, lp);
             }
+        }
+
+        private BubbleTextView createRowIcon(ActivityContext activityContext, AppInfo app,
+                int rowHeight, @Nullable View.OnFocusChangeListener focusListener) {
+            BubbleTextView icon = (BubbleTextView) LayoutInflater.from(getContext()).inflate(
+                    R.layout.all_apps_prediction_row_icon, mPreviewContainer, false);
+            icon.reset();
+            icon.applyFromApplicationInfo(app);
+            icon.setCenterVertically(false);
+            icon.setCompoundDrawablePadding(0);
+            icon.setTextVisibility(false);
+            int verticalPadding = Math.max(0, (rowHeight - icon.getIconSize()) / 2);
+            icon.setPadding(0, verticalPadding, 0, 0);
+            icon.setOnClickListener(activityContext.getItemOnClickListener());
+            icon.setOnLongClickListener(activityContext.getAllAppsItemLongClickListener());
+            icon.setLongPressTimeoutFactor(1f);
+            icon.setOnFocusChangeListener(focusListener);
+            return icon;
         }
 
         private void bindCategory(ActivityContext activityContext, List<AppInfo> apps,

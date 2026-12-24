@@ -975,6 +975,11 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     protected void onResume() {
         super.onResume();
 
+        if (getModel().getModelDelegate()
+                instanceof com.android.launcher3.model.QuickstepModelDelegate delegate) {
+            delegate.refreshAllAppsPredictions();
+        }
+
         if (mLauncherUnfoldAnimationController != null) {
             mLauncherUnfoldAnimationController.onResume();
         }

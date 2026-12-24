@@ -197,6 +197,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     private int mNavBarScrimHeight = 0;
     private int mImeBottomInset = 0;
     private int mDefaultSearchTopMarginPx = 0;
+    private int mDefaultHeaderTopPaddingPx = 0;
     private int mDefaultSearchFieldHeightPx = 0;
     private int mBottomSearchMarginPx = 0;
     private float mBottomSearchElevationPx = 0f;
@@ -311,6 +312,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
         getLayoutInflater().inflate(R.layout.all_apps_content, this);
         mHeader = findViewById(R.id.all_apps_header);
+        mDefaultHeaderTopPaddingPx = mHeader.getPaddingTop();
         mAdditionalHeaderRows.clear();
         mAdditionalHeaderRows.addAll(getAdditionalHeaderRows());
         mBottomSheetBackground = findViewById(R.id.bottom_sheet_background);
@@ -1204,6 +1206,18 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
         }
 
+        if (mHeader != null) {
+            int desiredHeaderTop = atBottom
+                    ? Math.max(mDefaultHeaderTopPaddingPx, getBottomSearchTopClearancePx())
+                    : mDefaultHeaderTopPaddingPx;
+            if (mHeader.getPaddingTop() != desiredHeaderTop) {
+                mHeader.setPadding(
+                        mHeader.getPaddingLeft(),
+                        desiredHeaderTop,
+                        mHeader.getPaddingRight(),
+                        mHeader.getPaddingBottom());
+            }
+        }
         setupHeader();
         applyAdapterSideAndBottomPaddings(grid);
         updateFastScrollerBottomMargin();

@@ -19,8 +19,10 @@ package com.android.launcher3.appprediction;
 import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_LAYOUT_MODE;
+import static com.android.launcher3.LauncherPrefsExt.PINNED_APPS;
 import static com.android.launcher3.LauncherPrefsExt.SHOW_ALLAPPS_PREDICTIONS;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.os.Build;
@@ -45,9 +47,11 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.AxSmartDrawerManager;
 import com.android.launcher3.allapps.FloatingHeaderRow;
 import com.android.launcher3.allapps.FloatingHeaderView;
+import com.android.launcher3.allapps.PinnedAppsStore;
 import com.android.launcher3.anim.AlphaUpdateListener;
 import com.android.launcher3.keyboard.FocusIndicatorHelper;
 import com.android.launcher3.keyboard.FocusIndicatorHelper.SimpleFocusIndicatorHelper;
+import com.android.launcher3.lineage.trust.HiddenAppsFilter;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
@@ -74,6 +78,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
     private final LauncherPrefChangeListener mPreferenceChangeListener =
             key -> updatePredictionsEnabledPref();
 
+    private final List<WorkspaceItemInfo> mSourcePredictedApps = new ArrayList<>();
     // The set of predicted apps resolved from the component names and the current set of apps
     private final List<WorkspaceItemInfo> mPredictedApps = new ArrayList<>();
 
@@ -116,7 +121,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
         super.onAttachedToWindow();
         mActivityContext.addOnDeviceProfileChangeListener(this);
         LauncherPrefs.get(getContext()).addListener(mPreferenceChangeListener,
-                SHOW_ALLAPPS_PREDICTIONS, ALL_APPS_DRAWER_LAYOUT_MODE);
+                SHOW_ALLAPPS_PREDICTIONS, ALL_APPS_DRAWER_LAYOUT_MODE, PINNED_APPS);
     }
 
     @Override
@@ -124,7 +129,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
         super.onDetachedFromWindow();
         mActivityContext.removeOnDeviceProfileChangeListener(this);
         LauncherPrefs.get(getContext()).removeListener(mPreferenceChangeListener,
-                SHOW_ALLAPPS_PREDICTIONS, ALL_APPS_DRAWER_LAYOUT_MODE);
+                SHOW_ALLAPPS_PREDICTIONS, ALL_APPS_DRAWER_LAYOUT_MODE, PINNED_APPS);
     }
 
     public void setup(FloatingHeaderView parent, FloatingHeaderRow[] rows, boolean tabsHidden) {
@@ -177,7 +182,8 @@ public class PredictionRowView<T extends Context & ActivityContext>
 
     @Override
     public boolean hasVisibleContent() {
-        return mPredictionsEnabled && mPredictionsAllowed;
+        return mPredictionsEnabled && mPredictionsAllowed
+                && !AxSmartDrawerManager.isEnabled(getContext());
     }
 
     @Override
@@ -206,17 +212,39 @@ public class PredictionRowView<T extends Context & ActivityContext>
     }
 
     private void applyPredictedApps(List<ItemInfo> items) {
-        mPredictedApps.clear();
-        mPredictedApps.addAll(items.stream()
+        mSourcePredictedApps.clear();
+        mSourcePredictedApps.addAll(items.stream()
                 .filter(itemInfo -> itemInfo instanceof WorkspaceItemInfo)
-                .map(itemInfo -> (WorkspaceItemInfo) itemInfo).collect(Collectors.toList()));
+                .map(itemInfo -> (WorkspaceItemInfo) itemInfo)
+                .collect(Collectors.toList()));
+        rebuildVisiblePredictions();
         applyPredictionApps();
+    }
+
+    private void rebuildVisiblePredictions() {
+        mPredictedApps.clear();
+        Context ctx = getContext();
+        HiddenAppsFilter appFilter = new HiddenAppsFilter(ctx.getApplicationContext());
+        for (WorkspaceItemInfo item : mSourcePredictedApps) {
+            if (PinnedAppsStore.isPinned(ctx, item)) {
+                continue;
+            }
+            ComponentName cn = item.getTargetComponent();
+            if (cn != null && !appFilter.shouldShowApp(cn)) {
+                continue;
+            }
+            mPredictedApps.add(item);
+            if (mPredictedApps.size() >= mNumPredictedAppsPerRow) {
+                break;
+            }
+        }
     }
 
     @Override
     public void onDeviceProfileChanged(DeviceProfile dp) {
         mNumPredictedAppsPerRow = dp.numShownAllAppsColumns;
         removeAllViews();
+        rebuildVisiblePredictions();
         applyPredictionApps();
     }
 
@@ -289,6 +317,8 @@ public class PredictionRowView<T extends Context & ActivityContext>
 
     private void updatePredictionsEnabledPref() {
         mPredictionsAllowed = LauncherPrefs.get(getContext()).get(SHOW_ALLAPPS_PREDICTIONS);
+        rebuildVisiblePredictions();
+        applyPredictionApps();
         updateVisibility();
         if (mParent != null) {
             mParent.onHeightUpdated();
