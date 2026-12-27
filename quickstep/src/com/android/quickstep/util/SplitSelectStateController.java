@@ -590,9 +590,25 @@ public class SplitSelectStateController {
      * split and fullscreen tasks)
      */
     public void launchInitialAppFullscreen(Consumer<Boolean> callback) {
+        if (!isSplitSelectActive()) {
+            if (callback != null) {
+                callback.accept(false);
+            }
+            return;
+        }
         final ActivityOptions options1 = ActivityOptions.makeBasic();
-        SplitSelectDataHolder.SplitLaunchData launchData =
-                mSplitSelectDataHolder.getFullscreenLaunchData();
+        options1.setLaunchWindowingMode(
+                android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN);
+        final SplitSelectDataHolder.SplitLaunchData launchData;
+        try {
+            launchData = mSplitSelectDataHolder.getFullscreenLaunchData();
+        } catch (IllegalStateException e) {
+            Log.w(TAG, "Split selection already reset before fullscreen launch", e);
+            if (callback != null) {
+                callback.accept(false);
+            }
+            return;
+        }
         int firstTaskId = launchData.getInitialTask().getTaskId();
         int secondTaskId = launchData.getSecondTask().getTaskId();
         PendingIntent firstPI = launchData.getInitialTask().getPendingIntent();
@@ -1152,14 +1168,17 @@ public class SplitSelectStateController {
             }
 
             private FloatingTaskView setUpStagingTaskView(PendingAnimation anim) {
+                final ActivityManager.RunningTaskInfo stagedTask = mTaskInfo;
                 FloatingTaskView floatingTaskView = FloatingTaskView.getFloatingTaskView(
                         mContainer, mContainer.getDragLayer(),
-                        getTaskThumbnail(mTaskInfo),
+                        getTaskThumbnail(stagedTask),
                         mAppIcon, /* positionOut= */ new RectF());
                 floatingTaskView.setOnClickListener(view -> {
                     InteractionJankMonitorWrapper.cancel(CUJ_DESKTOP_MODE_MOVE_TO_SPLIT_SCREEN);
-                    SystemUiProxy.INSTANCE.get(mContext)
-                            .onDesktopSplitSelectChoice(mTaskInfo);
+                    if (stagedTask != null) {
+                        SystemUiProxy.INSTANCE.get(mContext)
+                                .onDesktopSplitSelectChoice(stagedTask);
+                    }
                     getSplitAnimationController()
                             .playAnimPlaceholderToFullscreen(mContainer, view,
                                     Optional.of(() -> resetState()));

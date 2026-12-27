@@ -25,6 +25,10 @@ import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
 import android.graphics.Rect;
 import android.os.VibrationEffect;
+import android.app.FreeformLauncher;
+import android.content.ComponentName;
+import android.view.AxFreeformWindowingHelper;
+import com.android.systemui.shared.recents.model.Task;
 import android.view.MotionEvent;
 import android.view.animation.Interpolator;
 
@@ -182,7 +186,6 @@ public class TaskViewTouchControllerDeprecated<
                         // - It's the focused task if in grid view
                         // - The task is snapped
                         mAllowGoingDown = taskView == mRecentsView.getCurrentPageTaskView()
-                                && DisplayController.getNavigationMode(mContainer).hasGestures
                                 && (!mRecentsView.showAsGrid() || mTaskBeingDragged.isLargeTile())
                                 && mRecentsView.isTaskInExpectedScrollPosition(taskView);
 
@@ -384,6 +387,53 @@ public class TaskViewTouchControllerDeprecated<
         // standardized feel.
         animationDuration = Utilities.boundToRange(animationDuration,
                 MIN_TASK_DISMISS_ANIMATION_DURATION, MAX_TASK_DISMISS_ANIMATION_DURATION);
+
+        final Task draggedTask = mTaskBeingDragged != null
+                ? mTaskBeingDragged.getFirstTask() : null;
+        final String pkg = draggedTask != null && draggedTask.key != null
+                ? draggedTask.key.getPackageName() : null;
+        if (!mCurrentAnimationIsGoingUp && goingToEnd && draggedTask != null
+                && !AxFreeformWindowingHelper.isPackageBlacklisted(pkg)) {
+            final android.graphics.Rect startBounds;
+            if (mTaskBeingDragged != null && mTaskBeingDragged.getWidth() > 0) {
+                int[] loc = new int[2];
+                mTaskBeingDragged.getLocationOnScreen(loc);
+                startBounds = new android.graphics.Rect(
+                        loc[0], loc[1],
+                        loc[0] + mTaskBeingDragged.getWidth(),
+                        loc[1] + mTaskBeingDragged.getHeight());
+            } else {
+                startBounds = null;
+            }
+            mRecentsView.onTaskDismissDragEnded(false);
+            final int taskId = draggedTask.key.id;
+            final int userId = draggedTask.key.userId;
+            final ComponentName comp = draggedTask.key.getComponent();
+            final String launchPkg = comp != null ? comp.getPackageName() : pkg;
+            final String launchCls = comp != null ? comp.getClassName() : null;
+            mCurrentAnimation.setEndAction(() -> {
+                clearState();
+                mRecentsView.switchToScreenshot(() -> {
+                    mRecentsView.finishRecentsAnimation(true /* toHome */, false /* shouldPip */,
+                            () -> {
+                                mContainer.returnToHomescreen();
+                                if (taskId > 0) {
+                                    android.app.axfreeform.AxFreeformManager.launchTask(
+                                            taskId, startBounds);
+                                } else if (launchPkg != null) {
+                                    android.app.axfreeform.AxFreeformManager.launch(
+                                            launchPkg, launchCls, userId, startBounds);
+                                }
+                            });
+                });
+            });
+            mCurrentAnimation.startWithVelocity(mContainer, false, Math.abs(velocity),
+                    mEndDisplacement, 160);
+            VibratorWrapper.INSTANCE.get(mContainer).vibrate(TASK_DISMISS_VIBRATION_PRIMITIVE,
+                    TASK_DISMISS_VIBRATION_PRIMITIVE_SCALE, TASK_DISMISS_VIBRATION_FALLBACK);
+            mDraggingEnabled = true;
+            return;
+        }
 
         mRecentsView.onTaskDismissDragEnded(mCurrentAnimationIsGoingUp && goingToEnd);
         mCurrentAnimation.setEndAction(this::clearState);

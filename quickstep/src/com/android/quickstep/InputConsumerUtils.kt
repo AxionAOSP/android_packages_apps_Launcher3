@@ -739,6 +739,17 @@ object InputConsumerUtils {
             (previousGestureState.isRunningAnimationToLauncher ||
                 deviceState.isPredictiveBackToHomeInProgress)
         val isInLiveTileMode: Boolean = containerInterface.isInLiveTileMode()
+        val hasFlexibleOverlay =
+            !hasWindowFocus &&
+                runCatching {
+                    android.app.ActivityTaskManager.getInstance()
+                        .getTasks(8, false, false, gestureState.displayId)
+                        .any {
+                            it.isVisible &&
+                                it.windowingMode ==
+                                    android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
+                        }
+                }.getOrDefault(false)
 
         reasonString.append(
             if (hasWindowFocus) "%sactivity has window focus"
@@ -747,10 +758,16 @@ object InputConsumerUtils {
                     "%sprevious gesture is still animating to launcher"
                 else "%spredictive back animation is still in progress")
             else if (isInLiveTileMode) "%sdevice is in live mode"
+            else if (hasFlexibleOverlay) "%sactive flexible overlay above launcher"
             else "%sall overview focus conditions failed",
             SUBSTRING_PREFIX,
         )
-        return if (hasWindowFocus || isPreviousGestureAnimatingToLauncher || isInLiveTileMode) {
+        return if (
+            hasWindowFocus ||
+                isPreviousGestureAnimatingToLauncher ||
+                isInLiveTileMode ||
+                hasFlexibleOverlay
+        ) {
             reasonString.append(
                 "%soverview should have focus, using LauncherInputConsumer",
                 SUBSTRING_PREFIX,

@@ -20,6 +20,8 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.MotionEvent
 import com.android.app.animation.Interpolators.ZOOM_IN
+import android.app.FreeformLauncher
+import android.view.AxFreeformWindowingHelper
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.LauncherAnimUtils
 import com.android.launcher3.Utilities.EDGE_NAV_BAR
@@ -65,7 +67,6 @@ CONTAINER : RecentsViewContainer {
     private fun canTaskLaunchTaskView(taskView: TaskView?) =
         taskView != null &&
             taskView === recentsView.currentPageTaskView &&
-            DisplayController.getNavigationMode(container).hasGestures &&
             (!recentsView.showAsGrid() || taskView.isLargeTile) &&
             recentsView.isTaskInExpectedScrollPosition(taskView)
 
@@ -205,6 +206,52 @@ CONTAINER : RecentsViewContainer {
             )
         if (detector.isFling(velocity) && flingBlockCheck.isBlocked && !isLaunching) {
             animationDuration *= LauncherAnimUtils.blockedFlingDurationFactor(velocity).toLong()
+        }
+
+        val draggedTaskView = taskBeingDragged
+        val draggedTask = draggedTaskView?.firstTask
+        val pkg = draggedTask?.key?.packageName
+        if (isLaunching && draggedTask != null &&
+            !AxFreeformWindowingHelper.isPackageBlacklisted(pkg)
+        ) {
+            val startBounds = draggedTaskView?.let { tv ->
+                if (tv.width > 0 && tv.height > 0) {
+                    val loc = IntArray(2)
+                    tv.getLocationOnScreen(loc)
+                    android.graphics.Rect(loc[0], loc[1], loc[0] + tv.width, loc[1] + tv.height)
+                } else null
+            }
+            val taskId = draggedTask.key.id
+            val userId = draggedTask.key.userId
+            val comp = draggedTask.key.component
+            val launchPkg = comp?.packageName ?: pkg
+            val launchCls = comp?.className
+            playbackController.setEndAction {
+                clearState()
+                recentsView.switchToScreenshot {
+                    recentsView.finishRecentsAnimation(true /* toHome */, false /* shouldPip */) {
+                        container.returnToHomescreen()
+                        if (taskId > 0) {
+                            android.app.axfreeform.AxFreeformManager.launchTask(taskId, startBounds)
+                        } else if (launchPkg != null) {
+                            android.app.axfreeform.AxFreeformManager.launch(
+                                launchPkg,
+                                launchCls,
+                                userId,
+                                startBounds
+                            )
+                        }
+                    }
+                }
+            }
+            playbackController.startWithVelocity(
+                container,
+                false,
+                velocity,
+                launchEndDisplacement,
+                160L,
+            )
+            return
         }
 
         playbackController.setEndAction(this::clearState)

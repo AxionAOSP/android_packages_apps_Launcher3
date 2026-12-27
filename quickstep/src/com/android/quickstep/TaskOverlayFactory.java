@@ -273,19 +273,15 @@ public class TaskOverlayFactory {
                     .saveAppPair(taskView);
         }
 
-        protected void launchFreeform() {
-            Task task = mTaskContainer.getTask();
-            ComponentName component = task.key.getComponent();
-            if (component != null) {
-                FreeformLauncher.launch(component.getPackageName(), component.getClassName());
-            } else {
-                String packageName = task.key.getPackageName();
-                if (packageName != null) {
-                    FreeformLauncher.launch(packageName);
-                }
+        protected void launchFreeform(int taskId, @Nullable String pkg, @Nullable String cls,
+                int userId, @Nullable Rect startBounds, @Nullable ItemInfo itemInfo) {
+            if (taskId > 0) {
+                android.app.axfreeform.AxFreeformManager.launchTask(taskId, startBounds);
+            } else if (pkg != null) {
+                android.app.axfreeform.AxFreeformManager.launch(pkg, cls, userId, startBounds);
             }
             RecentsViewContainer container = containerFromContext(getTaskView().getContext());
-            container.getStatsLogManager().logger().withItemInfo(mTaskContainer.getItemInfo())
+            container.getStatsLogManager().logger().withItemInfo(itemInfo)
                     .log(LAUNCHER_SYSTEM_SHORTCUT_FREE_FORM_TAP);
         }
 
@@ -463,7 +459,38 @@ public class TaskOverlayFactory {
             }
 
             public void onFreeform() {
-                endLiveTileMode(TaskOverlay.this::launchFreeform);
+                RecentsView recentsView = mTaskContainer.getTaskView().getRecentsView();
+                if (recentsView == null) return;
+                final Task task = mTaskContainer.getTask();
+                if (task == null || task.key == null) return;
+                final int taskId = task.key.id;
+                final int userId = task.key.userId;
+                final ComponentName component = task.key.getComponent();
+                final String pkg = component != null
+                        ? component.getPackageName() : task.key.getPackageName();
+                final String cls = component != null ? component.getClassName() : null;
+                final ItemInfo itemInfo = mTaskContainer.getItemInfo();
+                final View snapView = mTaskContainer.getSnapshotView();
+                final Rect startBounds;
+                if (snapView != null && snapView.getWidth() > 0) {
+                    int[] loc = new int[2];
+                    snapView.getLocationOnScreen(loc);
+                    startBounds = new Rect(
+                            loc[0], loc[1],
+                            loc[0] + snapView.getWidth(),
+                            loc[1] + snapView.getHeight());
+                } else {
+                    startBounds = null;
+                }
+                recentsView.switchToScreenshot(() -> {
+                    recentsView.finishRecentsAnimation(true /* toHome */, false /* shouldPip */, () -> {
+                        RecentsViewContainer container =
+                                containerFromContext(getTaskView().getContext());
+                        container.returnToHomescreen();
+                        recentsView.getHandler().post(() -> TaskOverlay.this.launchFreeform(
+                                taskId, pkg, cls, userId, startBounds, itemInfo));
+                    });
+                });
             }
 
             public void onClearAll() {

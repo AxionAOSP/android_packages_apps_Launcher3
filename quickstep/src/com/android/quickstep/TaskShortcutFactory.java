@@ -25,6 +25,7 @@ import static com.android.launcher3.util.SplitConfigurationOptions.STAGE_POSITIO
 
 import android.app.FreeformLauncher;
 import android.content.ComponentName;
+import android.graphics.Rect;
 import android.provider.Settings;
 import android.view.View;
 import android.window.DesktopExperienceFlags;
@@ -91,11 +92,9 @@ public interface TaskShortcutFactory {
     }
 
     static boolean isFreeformAvailable(RecentsViewContainer container, Task task) {
-        return task.isDockable
-                && Settings.Global.getInt(
-                        container.asContext().getContentResolver(),
-                        Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0
-                && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
+        String pkg = task != null && task.key != null ? task.key.getPackageName() : null;
+        return task != null
+                && !android.view.AxFreeformWindowingHelper.isPackageBlacklisted(pkg);
     }
 
     TaskShortcutFactory APP_INFO = new TaskShortcutFactory() {
@@ -184,28 +183,40 @@ public interface TaskShortcutFactory {
         @Override
         public void onClick(View view) {
             dismissTaskMenuView();
+            final Task task = mTaskContainer.getTask();
+            if (task == null || task.key == null) return;
+            final int taskId = task.key.id;
+            final int userId = task.key.userId;
+            final ComponentName component = task.key.getComponent();
+            final String pkg = component != null
+                    ? component.getPackageName() : task.key.getPackageName();
+            final String cls = component != null ? component.getClassName() : null;
+            final Rect cardBounds = new Rect();
+            final TaskView tv = mTaskContainer.getTaskView();
+            if (tv != null) {
+                tv.getGlobalVisibleRect(cardBounds);
+            }
+            final Rect startBounds = cardBounds.isEmpty() ? null : cardBounds;
+            final com.android.launcher3.model.data.ItemInfo itemInfo = mTaskContainer.getItemInfo();
             RecentsView rv = mTarget.getOverviewPanel();
             rv.switchToScreenshot(() -> {
                 rv.finishRecentsAnimation(true /* toHome */, false /* shouldPip */, () -> {
                     mTarget.returnToHomescreen();
-                    rv.getHandler().post(this::startActivity);
+                    rv.getHandler().post(() -> startCapturedTask(
+                            taskId, pkg, cls, userId, startBounds, itemInfo));
                 });
             });
         }
 
-        private void startActivity() {
-            final Task.TaskKey taskKey = mTaskContainer.getTask().key;
-            ComponentName component = taskKey.getComponent();
-            if (component != null) {
-                FreeformLauncher.launch(component.getPackageName(), component.getClassName());
-            } else {
-                String packageName = taskKey.getPackageName();
-                if (packageName != null) {
-                    FreeformLauncher.launch(packageName);
-                }
+        private void startCapturedTask(int taskId, @Nullable String pkg, @Nullable String cls,
+                int userId, @Nullable Rect startBounds,
+                com.android.launcher3.model.data.ItemInfo itemInfo) {
+            if (taskId > 0) {
+                android.app.axfreeform.AxFreeformManager.launchTask(taskId, startBounds);
+            } else if (pkg != null) {
+                android.app.axfreeform.AxFreeformManager.launch(pkg, cls, userId, startBounds);
             }
-            mTarget.getStatsLogManager().logger().withItemInfo(mTaskContainer.getItemInfo())
-                    .log(mLauncherEvent);
+            mTarget.getStatsLogManager().logger().withItemInfo(itemInfo).log(mLauncherEvent);
         }
     }
 

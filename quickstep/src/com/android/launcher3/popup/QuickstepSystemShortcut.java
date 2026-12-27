@@ -16,6 +16,9 @@
 package com.android.launcher3.popup;
 
 import android.view.View;
+import android.app.FreeformLauncher;
+import android.content.ComponentName;
+import android.view.AxFreeformWindowingHelper;
 
 import com.android.launcher3.R;
 import com.android.launcher3.model.data.ItemInfo;
@@ -35,6 +38,16 @@ public interface QuickstepSystemShortcut {
                 new QuickstepSystemShortcut.SplitSelectSystemShortcut(activity, itemInfo,
                         originalView, position);
     }
+
+    SystemShortcut.Factory<QuickstepLauncher> FREEFORM =
+            (activity, itemInfo, originalView) -> {
+                String pkg = itemInfo != null ? itemInfo.getTargetPackage() : null;
+                if (originalView == null || pkg == null
+                        || AxFreeformWindowingHelper.isPackageBlacklisted(pkg)) {
+                    return null;
+                }
+                return new FreeformAppSystemShortcut(activity, itemInfo, originalView);
+            };
 
     SystemShortcut.Factory<QuickstepLauncher> FORCE_STOP =
             (activity, itemInfo, originalView) -> {
@@ -70,6 +83,42 @@ public interface QuickstepSystemShortcut {
             dismissTaskMenuView();
             SystemUiProxy.INSTANCE.get(mTarget).forceStopPackage(packageName,
                     mItemInfo.user.getIdentifier());
+        }
+    }
+
+    class FreeformAppSystemShortcut extends SystemShortcut<QuickstepLauncher> {
+
+        FreeformAppSystemShortcut(QuickstepLauncher launcher, ItemInfo itemInfo,
+                View originalView) {
+            super(R.drawable.ic_caption_desktop_button_foreground,
+                    R.string.recent_task_option_freeform, launcher, itemInfo, originalView);
+        }
+
+        @Override
+        public void onClick(View view) {
+            String packageName = mItemInfo.getTargetPackage();
+            if (packageName == null) {
+                return;
+            }
+            android.graphics.Rect startBounds = null;
+            if (mOriginalView != null && mOriginalView.getWidth() > 0) {
+                int[] loc = new int[2];
+                mOriginalView.getLocationOnScreen(loc);
+                startBounds = new android.graphics.Rect(
+                        loc[0], loc[1],
+                        loc[0] + mOriginalView.getWidth(),
+                        loc[1] + mOriginalView.getHeight());
+            }
+            dismissTaskMenuView();
+            int userId = mItemInfo.user != null
+                    ? mItemInfo.user.getIdentifier()
+                    : android.os.UserHandle.myUserId();
+            ComponentName component = mItemInfo.getTargetComponent();
+            android.app.axfreeform.AxFreeformManager.launch(
+                    component != null ? component.getPackageName() : packageName,
+                    component != null ? component.getClassName() : null,
+                    userId,
+                    startBounds);
         }
     }
 }

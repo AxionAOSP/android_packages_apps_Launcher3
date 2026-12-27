@@ -55,6 +55,7 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_NOT_PINNABLE;
 import static com.android.launcher3.popup.CustomIconShortcut.CUSTOM_ICON;
 import static com.android.launcher3.popup.QuickstepSystemShortcut.FORCE_STOP;
+import static com.android.launcher3.popup.QuickstepSystemShortcut.FREEFORM;
 import static com.android.launcher3.popup.QuickstepSystemShortcut.getSplitSelectShortcutByPosition;
 import static com.android.launcher3.popup.SystemShortcut.ADD_TO_HOME_SCREEN;
 import static com.android.launcher3.popup.SystemShortcut.APP_INFO;
@@ -564,6 +565,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         }
 
         shortcuts.addAll(getSplitShortcuts());
+        shortcuts.add(FREEFORM);
         shortcuts.add(WIDGETS);
         shortcuts.add(INSTALL);
         shortcuts.add(FORCE_STOP);
