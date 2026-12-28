@@ -61,8 +61,10 @@ public class SearchTransitionController extends RecyclerViewAnimationController 
         super.animateToState(goingToSearch, duration, onEndRunnable);
         if (!goingToSearch) {
             mAnimator.addListener(forSuccessCallback(() -> {
+                boolean scrollToTop = !mAllAppsContainerView.shouldRememberScrollPosition();
                 mAllAppsContainerView.getFloatingHeaderView().setFloatingRowsCollapsed(false);
-                mAllAppsContainerView.getFloatingHeaderView().reset(false /* animate */);
+                mAllAppsContainerView.getFloatingHeaderView().reset(
+                        false /* animate */, scrollToTop);
                 mAllAppsContainerView.getAppsRecyclerViewContainer().setTranslationY(0);
             }));
         }

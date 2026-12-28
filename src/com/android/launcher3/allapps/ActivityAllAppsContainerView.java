@@ -632,8 +632,10 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             mHeader.reset(animate, scrollToTop);
         }
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
-        // Reset the base recycler view after transitioning home.
-        updateHeaderScroll(0);
+        int currentScrollOffset = (!scrollToTop && getActiveRecyclerView() != null)
+                ? getActiveRecyclerView().computeVerticalScrollOffset()
+                : 0;
+        updateHeaderScroll(currentScrollOffset);
         if (exitSearch) {
             // Reset the search bar and search RV after transitioning home.
             MAIN_EXECUTOR.getHandler().post(mSearchUiManager::resetSearch);
@@ -903,17 +905,23 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         updateSearchResultsVisibility();
     }
 
+    boolean shouldRememberScrollPosition() {
+        return mAllAppsDisplayPrefs.shouldRememberPosition(getContext());
+    }
+
     void setupHeader() {
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginDisconnected(row));
 
         mHeader.setVisibility(View.VISIBLE);
         boolean tabsHidden = !mUsingTabs;
+        boolean scrollToTop = !shouldRememberScrollPosition();
         mHeader.setup(
                 mAH.get(AdapterHolder.MAIN).mRecyclerView,
                 mAH.get(AdapterHolder.WORK).mRecyclerView,
                 (SearchRecyclerView) mAH.get(SEARCH).mRecyclerView,
                 getCurrentPage(),
-                tabsHidden);
+                tabsHidden,
+                scrollToTop);
 
         int padding = mHeader.getMaxTranslation();
         boolean searchAtBottom = isSearchBarAtBottom();
@@ -939,10 +947,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 adapterHolder.mPadding.top = padding;
             }
             adapterHolder.applyPadding();
-            if (adapterHolder.mRecyclerView != null
-                    && !mAllAppsDisplayPrefs.shouldRememberPosition(getContext())) {
+            if (adapterHolder.mRecyclerView != null && scrollToTop) {
                 adapterHolder.mRecyclerView.scrollToTop();
             }
+        }
+        if (!scrollToTop) {
+            mHeader.syncToCurrentScroll();
+            updateHeaderScroll(getActiveRecyclerView() != null
+                    ? getActiveRecyclerView().computeVerticalScrollOffset() : 0);
         }
         mAdditionalHeaderRows.forEach(row -> mHeader.onPluginConnected(row, mActivityContext));
 
