@@ -422,10 +422,18 @@ class SystemUiProxy @Inject constructor(
         }
 
     @MainThread
-    fun onStatusBarTouchEvent(event: MotionEvent) {
+    @JvmOverloads
+    fun onStatusBarTouchEvent(
+        event: MotionEvent,
+        qsPullDownX: Float = Float.NaN,
+    ) {
         Preconditions.assertUIThread()
         executeWithErrorLog({ "Failed call onStatusBarTouchEvent with arg: $event" }) {
-            systemUiProxy?.onStatusBarTouchEvent(event)
+            if (qsPullDownX.isNaN()) {
+                systemUiProxy?.onStatusBarTouchEvent(event)
+            } else {
+                systemUiProxy?.onStatusBarTouchEventWithPosition(event, qsPullDownX)
+            }
         }
     }
 

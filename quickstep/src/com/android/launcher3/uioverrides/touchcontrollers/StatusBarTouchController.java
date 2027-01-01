@@ -56,7 +56,9 @@ public class StatusBarTouchController implements TouchController {
     private final float mTouchSlop;
     private int mLastAction;
     private final SparseArray<PointF> mDownEvents;
+    private final SparseArray<Float> mDownRawX = new SparseArray<>();
     private final Supplier<Boolean> mIsEnabledCheck;
+    private float mActiveDownX = Float.NaN;
 
     /* If {@code false}, this controller should not handle the input {@link MotionEvent}.*/
     private boolean mCanIntercept;
@@ -77,10 +79,10 @@ public class StatusBarTouchController implements TouchController {
                 + " , mSysUiProxy available:" + SystemUiProxy.INSTANCE.get(mLauncher).isActive();
     }
 
-    private void dispatchTouchEvent(MotionEvent ev) {
+    private void dispatchTouchEvent(MotionEvent ev, float qsPullDownX) {
         if (mSystemUiProxy.isActive()) {
             mLastAction = ev.getActionMasked();
-            mSystemUiProxy.onStatusBarTouchEvent(ev);
+            mSystemUiProxy.onStatusBarTouchEvent(ev, qsPullDownX);
         }
     }
 
@@ -91,14 +93,21 @@ public class StatusBarTouchController implements TouchController {
         int pid = ev.getPointerId(idx);
         if (action == ACTION_DOWN) {
             mCanIntercept = canInterceptTouch(ev);
+            mDownRawX.clear();
+            mActiveDownX = Float.NaN;
             if (!mCanIntercept) {
                 return false;
             }
             mDownEvents.clear();
             mDownEvents.put(pid, new PointF(ev.getX(), ev.getY()));
+            mDownRawX.put(pid, ev.getRawX(idx));
         } else if (ev.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN) {
             // Check!! should only set it only when threshold is not entered.
             mDownEvents.put(pid, new PointF(ev.getX(idx), ev.getY(idx)));
+            mDownRawX.put(pid, ev.getRawX(idx));
+        } else if (action == ACTION_UP || action == ACTION_CANCEL) {
+            mDownRawX.clear();
+            mActiveDownX = Float.NaN;
         }
         if (!mCanIntercept) {
             return false;
@@ -113,8 +122,10 @@ public class StatusBarTouchController implements TouchController {
                 if (mLauncher instanceof Launcher launcher) {
                     launcher.onNotificationShadeExpandChanged(true);
                 }
+                Float downX = mDownRawX.get(pid);
+                mActiveDownX = downX != null ? downX : ev.getRawX(idx);
                 ev.setAction(ACTION_DOWN);
-                dispatchTouchEvent(ev);
+                dispatchTouchEvent(ev, mActiveDownX);
                 setWindowSlippery(true);
                 return true;
             }
@@ -129,7 +140,9 @@ public class StatusBarTouchController implements TouchController {
     public final boolean onControllerTouchEvent(MotionEvent ev) {
         int action = ev.getAction();
         if (action == ACTION_UP || action == ACTION_CANCEL) {
-            dispatchTouchEvent(ev);
+            dispatchTouchEvent(ev, mActiveDownX);
+            mActiveDownX = Float.NaN;
+            mDownRawX.clear();
             mLauncher.getStatsLogManager().logger()
                     .log(LAUNCHER_SWIPE_DOWN_WORKSPACE_NOTISHADE_OPEN);
             setWindowSlippery(false);
